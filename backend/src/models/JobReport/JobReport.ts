@@ -20,7 +20,7 @@ export interface IJobReport extends Document {
 
 const jobReportSchema = new Schema<IJobReport>(
   {
-    jobNumber: { type: String, required: true, unique: true },
+    jobNumber: { type: String, required: true, index: true }, // একই দিনের একাধিক Job Report এ একই jobNumber থাকতে পারে (Checklist থেকে আসে)
     customerName: { type: String, required: true, trim: true },
     startTime: { type: String, required: true },
     finishTime: { type: String, required: true },

@@ -1,13 +1,40 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../middleware/errorHandler";
 import { JobReport } from "../models/JobReport/JobReport";
-import { generateJobNumber } from "../utils/jobNumber"; 
+import { Checklist } from "../models/Checklist/Checklist";
 
+// আজকের শুরু ও শেষ সময় (server local time অনুযায়ী)
+const getTodayRange = () => {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const end = new Date();
+  end.setHours(23, 59, 59, 999);
+  return { start, end };
+};
 
-export const getNextJobNumber = async (_req: Request, res: Response, next: NextFunction) => {
+// employee টা আজকে যে Daily Checklist সাবমিট করেছে সেটা খুঁজে বের করা (jobNumber এখান থেকেই আসবে)
+const findTodaysChecklist = async (employeeId: string) => {
+  const { start, end } = getTodayRange();
+  return Checklist.findOne({
+    employee: employeeId,
+    createdAt: { $gte: start, $lte: end },
+  }).sort({ createdAt: -1 }); // একদিনে একাধিক checklist সাবমিট হলে সর্বশেষটা নেওয়া হবে
+};
+
+// GET /api/job-reports/next-number  (ফর্ম ওপেন হওয়ার সময় "Job Number" field এ দেখানোর জন্য —
+// আজকের Daily Checklist এ যেই jobNumber আছে সেটাই রিটার্ন হয়)
+export const getNextJobNumber = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const jobNumber = await generateJobNumber();
-    res.json({ jobNumber });
+    const checklist = await findTodaysChecklist(req.user?.id as string);
+
+    if (!checklist) {
+      return res.json({
+        jobNumber: null,
+        message: "Please submit today's Daily Checklist first to get a job number.",
+      });
+    }
+
+    res.json({ jobNumber: checklist.jobNumber });
   } catch (err) {
     next(err);
   }
@@ -39,12 +66,18 @@ export const createJobReport = async (req: Request, res: Response, next: NextFun
       );
     }
 
-    // jobNumber সবসময় server side এ freshly generate হয় — client থেকে পাঠানো jobNumber কখনো ব্যবহার হবে না,
-    // যাতে duplicate/mismatch না হয়
-    const jobNumber = await generateJobNumber();
+    // Job Number client থেকে নেওয়া হয় না — আজকের Daily Checklist থেকেই jobNumber বসে,
+    // যাতে একই দিনের কাজের সাথে Job Report লিংকড থাকে
+    const checklist = await findTodaysChecklist(employee as string);
+    if (!checklist) {
+      throw new AppError(
+        "Please submit today's Daily Checklist first — the job number comes from there.",
+        400
+      );
+    }
 
     const jobReport = await JobReport.create({
-      jobNumber,
+      jobNumber: checklist.jobNumber,
       customerName: customerName.trim(),
       startTime,
       finishTime,
