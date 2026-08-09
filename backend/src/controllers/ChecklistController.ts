@@ -43,24 +43,64 @@ export const createChecklist = async (req: Request, res: Response, next: NextFun
   }
 };
 
-// GET /api/checklists/my  (employee এর নিজের submission history)
+// GET /api/checklists/my?page=1&limit=10  (employee এর নিজের submission history)
 export const getMyChecklists = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const checklists = await Checklist.find({ employee: req.user?.id }).sort({ createdAt: -1 });
-    res.json(checklists);
+    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const limit = Math.max(parseInt(req.query.limit as string) || 10, 1);
+    const skip = (page - 1) * limit;
+
+    const filter = { employee: req.user?.id };
+
+    const [checklists, total] = await Promise.all([
+      Checklist.find(filter)
+        .sort({ createdAt: -1 }) // সর্বশেষ তৈরি হওয়া আগে
+        .skip(skip)
+        .limit(limit),
+      Checklist.countDocuments(filter),
+    ]);
+
+    res.json({
+      checklists,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(Math.ceil(total / limit), 1),
+      },
+    });
   } catch (err) {
     next(err);
   }
 };
 
-// GET /api/checklists  (HR — company এর সব checklist)
+// GET /api/checklists?page=1&limit=10  (HR — company এর সব checklist)
 export const getAllChecklists = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const company = req.user?.company;
-    const checklists = await Checklist.find({ company })
-      .populate("employee", "name email department")
-      .sort({ createdAt: -1 });
-    res.json(checklists);
+    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const limit = Math.max(parseInt(req.query.limit as string) || 10, 1);
+    const skip = (page - 1) * limit;
+
+    const filter = { company: req.user?.company };
+
+    const [checklists, total] = await Promise.all([
+      Checklist.find(filter)
+        .populate("employee", "name email department")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Checklist.countDocuments(filter),
+    ]);
+
+    res.json({
+      checklists,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(Math.ceil(total / limit), 1),
+      },
+    });
   } catch (err) {
     next(err);
   }

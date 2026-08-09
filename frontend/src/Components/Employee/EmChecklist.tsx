@@ -1,7 +1,16 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FiCheckSquare, FiMapPin, FiClock, FiUser, FiHash, FiSend } from 'react-icons/fi';
+import {
+  FiCheckSquare,
+  FiMapPin,
+  FiClock,
+  FiUser,
+  FiHash,
+  FiSend,
+  FiChevronLeft,
+  FiChevronRight,
+} from 'react-icons/fi';
 import useAxiosEmployee from '../../URI/useAxiosEmployee';
 import { AuthContext } from '../../Common/AUTH/AuthProvider';
 import { useAlert } from '../../Common/Alert/useAlert';
@@ -33,6 +42,16 @@ interface ChecklistRecord {
   submittedAt: string;
 }
 
+interface ChecklistResponse {
+  checklists: ChecklistRecord[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
 const checklistItems: { key: keyof ChecklistFormValues; label: string }[] = [
   { key: 'ppeChecked', label: 'PPE Checked' },
   { key: 'vehicleChecked', label: 'Vehicle Checked' },
@@ -50,12 +69,15 @@ const formatDateTime = (dateStr: string) =>
     minute: '2-digit',
   });
 
-const EmChecklist: React.FC = () => {
+const LIMIT = 10;
+
+const DailyChecklist: React.FC = () => {
   const axiosEmployee = useAxiosEmployee();
   const queryClient = useQueryClient();
   const { user } = useContext(AuthContext)!;
   const { alert, showAlert, hideAlert } = useAlert();
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -77,37 +99,43 @@ const EmChecklist: React.FC = () => {
     },
   });
 
-  const { data: history = [], isLoading } = useQuery<ChecklistRecord[]>({
-    queryKey: ['my-checklists'],
+  const { data, isLoading, isFetching } = useQuery<ChecklistResponse>({
+    queryKey: ['my-checklists', page],
     queryFn: async () => {
-      const res = await axiosEmployee.get('/checklists/my');
+      const res = await axiosEmployee.get('/checklists/my', {
+        params: { page, limit: LIMIT },
+      });
       return res.data;
     },
   });
 
+  const history = data?.checklists ?? [];
+  const pagination = data?.pagination ?? { total: 0, page: 1, limit: LIMIT, totalPages: 1 };
+
   const submitMutation = useMutation({
-    mutationFn: async (data: ChecklistFormValues) => {
+    mutationFn: async (formData: ChecklistFormValues) => {
       const res = await axiosEmployee.post('/checklists', {
-        siteAddress: data.siteAddress,
-        comments: data.comments,
+        siteAddress: formData.siteAddress,
+        comments: formData.comments,
         items: {
-          ppeChecked: data.ppeChecked,
-          vehicleChecked: data.vehicleChecked,
-          toolsChecked: data.toolsChecked,
-          workAreaSafe: data.workAreaSafe,
-          firstAidAvailable: data.firstAidAvailable,
+          ppeChecked: formData.ppeChecked,
+          vehicleChecked: formData.vehicleChecked,
+          toolsChecked: formData.toolsChecked,
+          workAreaSafe: formData.workAreaSafe,
+          firstAidAvailable: formData.firstAidAvailable,
         },
       });
       return res.data;
     },
-    onSuccess: (data) => {
+    onSuccess: (responseData) => {
       showAlert({
         type: 'success',
         title: 'Checklist submitted',
-        message: `Job number ${data.jobNumber} has been recorded.`,
+        message: `Job number ${responseData.jobNumber} has been recorded.`,
         duration: 4,
       });
       reset();
+      setPage(1);
       queryClient.invalidateQueries({ queryKey: ['my-checklists'] });
     },
     onError: (err: any) => {
@@ -120,8 +148,8 @@ const EmChecklist: React.FC = () => {
     },
   });
 
-  const onSubmit = (data: ChecklistFormValues) => {
-    submitMutation.mutate(data);
+  const onSubmit = (formData: ChecklistFormValues) => {
+    submitMutation.mutate(formData);
   };
 
   const formattedDate = currentTime.toLocaleDateString('en-US', {
@@ -290,6 +318,30 @@ const EmChecklist: React.FC = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination */}
+            <div className="flex items-center justify-between px-6 py-4 border-t border-[#E4E9E4]">
+              <p className="text-xs text-[#6B7D6B]">
+                Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
+                {isFetching && <span className="ml-2 text-[#9CAA9C]">updating...</span>}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                  disabled={pagination.page <= 1}
+                  className="flex items-center gap-1 text-xs font-semibold text-[#2C3E2F] border border-[#E4E9E4] hover:bg-[#F2F8EC] disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  <FiChevronLeft size={13} /> Prev
+                </button>
+                <button
+                  onClick={() => setPage((p) => Math.min(p + 1, pagination.totalPages))}
+                  disabled={pagination.page >= pagination.totalPages}
+                  className="flex items-center gap-1 text-xs font-semibold text-[#2C3E2F] border border-[#E4E9E4] hover:bg-[#F2F8EC] disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  Next <FiChevronRight size={13} />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -297,4 +349,4 @@ const EmChecklist: React.FC = () => {
   );
 };
 
-export default EmChecklist;
+export default DailyChecklist;

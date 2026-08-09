@@ -121,7 +121,7 @@ const EmHome = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Navbar */}
-        <header className="h-20 bg-white border-b border-[#E4E9E4] flex items-center justify-between px-6 shrink-0 z-10">
+        <header className="h-20 bg-[#F2F8EC]  border-b border-[#E4E9E4] flex items-center justify-between px-6 shrink-0 z-10">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
