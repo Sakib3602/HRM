@@ -9,6 +9,7 @@ import TaskRoutes from "./routes/TaskRoutes";
 import DocumentRoutes from "./routes/DocumentRoutes";
 import MeetingRoutes from "./routes/MeetingRoutes";
 import AnnouncementRoutes from "./routes/AnnouncementRoutes";
+import ChecklistRoutes from "./routes/ChecklistRoutes";
 
 
 
@@ -45,6 +46,7 @@ app.use("/api/tasks", TaskRoutes);
 app.use("/api/documents", DocumentRoutes);
 app.use("/api/announcements", AnnouncementRoutes);
 app.use("/api/meetings", MeetingRoutes);
+app.use("/api/checklists", ChecklistRoutes);
 
 
 app.use(notFound);
