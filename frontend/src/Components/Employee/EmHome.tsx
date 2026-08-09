@@ -31,13 +31,12 @@ const EmHome = () => {
 
   const menuItems = [
     { id: 'dashboard', emoji: '🏠', label: 'Dashboard', url: '/dashboard/employee' },
-    { id: 'quick_tasks', emoji: '📌', label: 'Quick Tasks', url: '/dashboard/employee/tasks' },
+    { id: 'quick_tasks', emoji: '📌', label: 'Quick Tasks', url: '/dashboard/employee/quick-task' },
     { id: 'daily_checklist', emoji: '✅', label: 'Daily Checklist', url: '/dashboard/employee/checklist' },
     { id: 'job_report', emoji: '📋', label: 'Job Report', url: '/dashboard/employee/job-report' },
     { id: 'incident_report', emoji: '⚠️', label: 'Incident Report', url: '/dashboard/employee/incident-report' },
-    { id: 'clock', emoji: '⏱️', label: 'Clock In / Out', url: '/dashboard/employee/clock' },
+    { id: 'clock', emoji: '⏱️', label: 'Clock In / Out', url: '/dashboard/employee/clock-in-out' },
     { id: 'office_activity', emoji: '📊', label: 'Office Activity', url: '/dashboard/employee/office-activity' },
-    { id: 'activity_feed', emoji: '📰', label: 'Activity Feed', url: '/dashboard/employee/activity-feed' },
     { id: 'team_chat', emoji: '💬', label: 'Team Chat', url: '/dashboard/employee/team-chat' },
   ];
 

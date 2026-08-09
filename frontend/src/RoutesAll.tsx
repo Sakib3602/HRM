@@ -13,6 +13,13 @@ import EmDashboard from "./Components/Employee/EmDashboard";
 import HrDocuments from "./Components/HR/HrDocuments";
 import HrMeetings from "./Components/HR/HrMeetings";
 import HrInterview from "./Components/HR/HrInterview";
+import EmQuickTasks from "./Components/Employee/EmQuickTasks";
+import EmClockInOut from "./Components/Employee/EmClockInOut";
+import EmIncident from "./Components/Employee/EmIncident";
+import EmChecklist from "./Components/Employee/EmChecklist";
+import EmJobReport from "./Components/Employee/EmJobReport";
+import EmOfficeActivity from "./Components/Employee/EmOfficeActivity";
+import EmChat from "./Components/Employee/EmChat";
 
 const RoutesAll = () => {
   return (
@@ -46,6 +53,13 @@ const RoutesAll = () => {
         }
       >
         <Route index element={<EmDashboard />} />
+        <Route path="quick-task" element={<EmQuickTasks />} />
+        <Route path="clock-in-out" element={<EmClockInOut />} />
+        <Route path="incident-report" element={<EmIncident />} />
+        <Route path="checklist" element={<EmChecklist />} />
+        <Route path="job-report" element={<EmJobReport />} />
+        <Route path="office-activity" element={<EmOfficeActivity />} />
+        <Route path="team-chat" element={<EmChat />} />
       </Route>
     </Routes>
   );
