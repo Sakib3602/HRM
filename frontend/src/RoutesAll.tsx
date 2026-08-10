@@ -20,6 +20,7 @@ import EmChecklist from "./Components/Employee/EmChecklist";
 import EmJobReport from "./Components/Employee/EmJobReport";
 import EmOfficeActivity from "./Components/Employee/EmOfficeActivity";
 import EmChat from "./Components/Employee/EmChat";
+import HrOfficeActivity from "./Components/HR/HrOfficeActivity";
 
 const RoutesAll = () => {
   return (
@@ -42,6 +43,7 @@ const RoutesAll = () => {
         <Route path="hr-documents" element={<HrDocuments />} />
         <Route path="hr-meetings" element={<HrMeetings />} />
         <Route path="hr-interview" element={<HrInterview />} />
+        <Route path="office-activity" element={<HrOfficeActivity />} />
       </Route>
 
       <Route

@@ -164,41 +164,47 @@ const DailyChecklist: React.FC = () => {
   });
 
   return (
-    <div className="poppins-regular space-y-5">
+    <div className="poppins-regular space-y-6">
       {alert && (
         <Alert type={alert.type} title={alert.title} message={alert.message} duration={alert.duration} onClose={hideAlert} />
       )}
 
       <div>
-        <h1 className="text-xl font-bold text-[#1E3320]">Daily Checklist</h1>
-        <p className="text-sm text-[#2C3E2F]/70 mt-1">Complete this before starting your job for the day.</p>
+        <h1 className="text-2xl font-bold text-[#18554E]">Daily Checklist</h1>
+        <p className="text-sm text-slate-500 mt-1">Complete this before starting your job for the day.</p>
       </div>
 
       {/* Form */}
-      <div className="bg-white rounded-2xl border border-[#DDEAC5] p-6 shadow-sm">
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
         {/* Auto-filled info strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-          <div className="flex items-center gap-3 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg px-4 py-3">
-            <FiUser size={16} className="text-[#4F7A3D] shrink-0" />
+          <div className="flex items-center gap-3 bg-[#F4F7F6] rounded-2xl px-4 py-3">
+            <div className="w-8 h-8 rounded-full bg-[#18554E]/10 flex items-center justify-center shrink-0">
+              <FiUser size={15} className="text-[#18554E]" />
+            </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold text-[#9CAA9C] uppercase">Employee</p>
-              <p className="text-sm font-medium text-[#2C3E2F] truncate">{user?.name}</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Employee</p>
+              <p className="text-sm font-semibold text-[#18554E] truncate">{user?.name}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg px-4 py-3">
-            <FiClock size={16} className="text-[#4F7A3D] shrink-0" />
+          <div className="flex items-center gap-3 bg-[#F4F7F6] rounded-2xl px-4 py-3">
+            <div className="w-8 h-8 rounded-full bg-[#18554E]/10 flex items-center justify-center shrink-0">
+              <FiClock size={15} className="text-[#18554E]" />
+            </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold text-[#9CAA9C] uppercase">Date & Time</p>
-              <p className="text-sm font-medium text-[#2C3E2F] truncate">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date & Time</p>
+              <p className="text-sm font-semibold text-[#18554E] truncate">
                 {formattedDate}, {formattedTime}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg px-4 py-3">
-            <FiHash size={16} className="text-[#4F7A3D] shrink-0" />
+          <div className="flex items-center gap-3 bg-[#F4F7F6] rounded-2xl px-4 py-3">
+            <div className="w-8 h-8 rounded-full bg-[#18554E]/10 flex items-center justify-center shrink-0">
+              <FiHash size={15} className="text-[#18554E]" />
+            </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold text-[#9CAA9C] uppercase">Job Number</p>
-              <p className="text-sm font-medium text-[#2C3E2F]">Auto-generated on submit</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Job Number</p>
+              <p className="text-sm font-semibold text-[#18554E]">Auto-generated</p>
             </div>
           </div>
         </div>
@@ -206,35 +212,35 @@ const DailyChecklist: React.FC = () => {
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           {/* Site address */}
           <div className="mb-5">
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5 flex items-center gap-1.5">
-              <FiMapPin size={13} /> Site address
+            <label className="block text-sm font-semibold text-[#18554E] mb-2 flex items-center gap-1.5">
+              <FiMapPin size={15} className="text-[#64D2B5]" /> Site address
             </label>
             <input
               type="text"
               placeholder="e.g. 42 Baker Street, London"
-              className="w-full px-3.5 py-2.5 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAA9C] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#E8F2D9] focus:bg-white transition-all"
+              className="w-full px-4 py-3 bg-[#F4F7F6] border-none rounded-xl text-sm text-[#18554E] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#64D2B5] focus:bg-white transition-all shadow-inner"
               {...register('siteAddress', { required: 'Site address is required' })}
             />
-            {errors.siteAddress && <p className="text-red-500 text-xs mt-1">{errors.siteAddress.message}</p>}
+            {errors.siteAddress && <p className="text-rose-500 text-xs mt-1.5 font-medium">{errors.siteAddress.message}</p>}
           </div>
 
           {/* Checklist items */}
           <div className="mb-5">
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-2.5 flex items-center gap-1.5">
-              <FiCheckSquare size={13} /> Checklist items
+            <label className="block text-sm font-semibold text-[#18554E] mb-3 flex items-center gap-1.5">
+              <FiCheckSquare size={15} className="text-[#64D2B5]" /> Checklist items
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {checklistItems.map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center gap-3 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg px-4 py-3 cursor-pointer hover:border-[#8FB978] transition-colors"
+                  className="flex items-center gap-3 bg-white border border-[#E8F3F1] hover:border-[#64D2B5] rounded-xl px-4 py-3.5 cursor-pointer shadow-sm hover:shadow transition-all"
                 >
                   <input
                     type="checkbox"
-                    className="w-4 h-4 rounded border-[#C7D6BF] text-[#8FB978] focus:ring-[#8FB978]"
+                    className="w-4 h-4 rounded border-slate-300 text-[#18554E] focus:ring-[#64D2B5] transition-all"
                     {...register(item.key)}
                   />
-                  <span className="text-sm text-[#2C3E2F]">{item.label}</span>
+                  <span className="text-sm font-medium text-[#18554E]">{item.label}</span>
                 </label>
               ))}
             </div>
@@ -242,11 +248,11 @@ const DailyChecklist: React.FC = () => {
 
           {/* Comments */}
           <div className="mb-6">
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Comments</label>
+            <label className="block text-sm font-semibold text-[#18554E] mb-2">Comments (Optional)</label>
             <textarea
               rows={3}
               placeholder="Any additional notes about today's job..."
-              className="w-full px-3.5 py-2.5 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAA9C] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#E8F2D9] focus:bg-white transition-all resize-none"
+              className="w-full px-4 py-3 bg-[#F4F7F6] border-none rounded-xl text-sm text-[#18554E] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#64D2B5] focus:bg-white transition-all resize-none shadow-inner"
               {...register('comments')}
             />
           </div>
@@ -254,64 +260,70 @@ const DailyChecklist: React.FC = () => {
           <button
             type="submit"
             disabled={submitMutation.isPending}
-            className="flex items-center gap-2 bg-[#8FB978] hover:bg-[#7CA666] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all"
+            className="flex items-center justify-center gap-2 bg-[#64D2B5] hover:bg-[#52C0A4] disabled:opacity-60 disabled:cursor-not-allowed text-[#113C37] text-sm font-bold px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all w-full sm:w-auto"
           >
             <FiSend size={16} />
-            {submitMutation.isPending ? 'Submitting...' : 'Submit checklist'}
+            {submitMutation.isPending ? 'Submitting...' : 'Submit Checklist'}
           </button>
         </form>
       </div>
 
       {/* History */}
       <div>
-        <h2 className="text-base font-bold text-[#1E3320] mb-3">Submission history</h2>
+        <h2 className="text-lg font-bold text-[#18554E] mb-4">Submission History</h2>
 
         {isLoading ? (
-          <div className="bg-white rounded-2xl border border-[#DDEAC5] py-14 flex flex-col items-center gap-2 text-[#6B7D6B]">
-            <div className="w-6 h-6 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
-            <p className="text-sm">Loading history...</p>
+          <div className="bg-white rounded-3xl border border-slate-100 py-14 flex flex-col items-center gap-3 text-slate-500 shadow-sm">
+            <div className="w-8 h-8 border-4 border-[#F4F7F6] border-t-[#64D2B5] rounded-full animate-spin" />
+            <p className="text-sm font-medium text-[#18554E]">Loading history...</p>
           </div>
         ) : history.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-4 py-10">
-            <img src={ddImage} alt="No checklists" className="w-56 h-56 object-contain" />
+          <div className="flex flex-col items-center justify-center gap-4 py-12 bg-white rounded-3xl border border-slate-100 shadow-sm">
+            <img src={ddImage} alt="No checklists" className="w-48 h-48 object-contain opacity-80" />
             <div className="text-center">
-              <p className="text-[#1E3320] font-bold text-sm">No checklists submitted yet</p>
-              <p className="text-[#2C3E2F]/70 text-xs mt-1">Your submitted checklists will appear here.</p>
+              <p className="text-[#18554E] font-bold text-base">No checklists submitted yet</p>
+              <p className="text-slate-500 text-sm mt-1">Your submitted checklists will appear here.</p>
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-[#DDEAC5] shadow-sm overflow-hidden">
+          <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="text-left bg-[#F2F8EC] border-b border-[#E4E9E4]">
-                    <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Job Number</th>
-                    <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Site Address</th>
-                    <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Items Checked</th>
-                    <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide text-right">Submitted</th>
+                  <tr className="text-left bg-[#F4F7F6] border-b border-slate-100">
+                    <th className="py-4 px-6 font-bold text-[#18554E] text-xs uppercase tracking-wider">Job Number</th>
+                    <th className="py-4 px-4 font-bold text-[#18554E] text-xs uppercase tracking-wider">Site Address</th>
+                    <th className="py-4 px-4 font-bold text-[#18554E] text-xs uppercase tracking-wider">Status</th>
+                    <th className="py-4 px-6 font-bold text-[#18554E] text-xs uppercase tracking-wider text-right">Submitted</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-50">
                   {history.map((record) => {
                     const checkedCount = Object.values(record.items).filter(Boolean).length;
                     return (
-                      <tr key={record._id} className="border-b border-[#E4E9E4] last:border-0 hover:bg-[#F2F8EC]/70 transition-colors">
-                        <td className="py-3.5 px-6">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4F7A3D] bg-[#E8F2D9] px-2.5 py-1 rounded-full">
-                            <FiHash size={11} /> {record.jobNumber}
+                      <tr key={record._id} className="hover:bg-[#F9FBFB] transition-colors">
+                        <td className="py-4 px-6">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#18554E] bg-[#E8F3F1] border border-[#D1E8E4] px-3 py-1.5 rounded-lg">
+                            <FiHash size={11} className="text-[#64D2B5]" /> {record.jobNumber}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-[#2C3E2F]">{record.siteAddress}</td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-4 px-4 text-[#18554E] font-medium">{record.siteAddress}</td>
+                        <td className="py-4 px-4">
                           <span
-                            className={`text-xs font-semibold ${
-                              checkedCount === 5 ? 'text-[#4F7A3D]' : checkedCount >= 3 ? 'text-amber-600' : 'text-rose-600'
+                            className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${
+                              checkedCount === 5 
+                                ? 'bg-emerald-50 text-emerald-700' 
+                                : checkedCount >= 3 
+                                  ? 'bg-amber-50 text-amber-700' 
+                                  : 'bg-rose-50 text-rose-700'
                             }`}
                           >
-                            {checkedCount}/5 checked
+                            {checkedCount}/5 Checked
                           </span>
                         </td>
-                        <td className="py-3.5 px-6 text-right text-[#6B7D6B] text-xs">{formatDateTime(record.submittedAt)}</td>
+                        <td className="py-4 px-6 text-right text-slate-500 text-xs font-medium whitespace-nowrap">
+                          {formatDateTime(record.submittedAt)}
+                        </td>
                       </tr>
                     );
                   })}
@@ -320,25 +332,25 @@ const DailyChecklist: React.FC = () => {
             </div>
 
             {/* Pagination */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-[#E4E9E4]">
-              <p className="text-xs text-[#6B7D6B]">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-white">
+              <p className="text-xs font-medium text-slate-500">
                 Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
-                {isFetching && <span className="ml-2 text-[#9CAA9C]">updating...</span>}
+                {isFetching && <span className="ml-2 text-[#64D2B5] animate-pulse">updating...</span>}
               </p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   disabled={pagination.page <= 1}
-                  className="flex items-center gap-1 text-xs font-semibold text-[#2C3E2F] border border-[#E4E9E4] hover:bg-[#F2F8EC] disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg transition-colors"
+                  className="flex items-center gap-1 text-xs font-bold text-[#18554E] bg-[#F4F7F6] hover:bg-[#E8F3F1] disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 rounded-lg transition-all"
                 >
-                  <FiChevronLeft size={13} /> Prev
+                  <FiChevronLeft size={14} /> Prev
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(p + 1, pagination.totalPages))}
                   disabled={pagination.page >= pagination.totalPages}
-                  className="flex items-center gap-1 text-xs font-semibold text-[#2C3E2F] border border-[#E4E9E4] hover:bg-[#F2F8EC] disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 rounded-lg transition-colors"
+                  className="flex items-center gap-1 text-xs font-bold text-[#18554E] bg-[#F4F7F6] hover:bg-[#E8F3F1] disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 rounded-lg transition-all"
                 >
-                  Next <FiChevronRight size={13} />
+                  Next <FiChevronRight size={14} />
                 </button>
               </div>
             </div>

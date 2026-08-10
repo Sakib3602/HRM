@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../middleware/errorHandler";
 import { OfficeActivity } from "../models/OfficeActivity/OfficeActivity";
+import mongoose from "mongoose";
 
 
 export const createActivity = async (req: Request, res: Response, next: NextFunction) => {
@@ -73,10 +74,9 @@ export const getMyActivities = async (req: Request, res: Response, next: NextFun
   }
 };
 
-// GET /api/office-activity/my/summary
 export const getMySummary = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const employee = req.user?.id;
+    const employee = new mongoose.Types.ObjectId(req.user?.id); // ✅ explicit cast
     const now = new Date();
 
     const startOfToday = new Date(now);
@@ -120,6 +120,98 @@ export const deleteActivity = async (req: Request, res: Response, next: NextFunc
 
     await activity.deleteOne();
     res.json({ message: "Activity removed" });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+
+// GET /api/office-activity/hr/employees?range=today|week|month
+export const getEmployeeActivitySummary = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const company = req.user?.company;
+    const range = (req.query.range as string) || "week";
+
+    const now = new Date();
+    const start = new Date();
+    if (range === "today") start.setHours(0, 0, 0, 0);
+    if (range === "week") start.setDate(now.getDate() - 7);
+    if (range === "month") start.setDate(now.getDate() - 30);
+
+    const summary = await OfficeActivity.aggregate([
+      { $match: { company, date: { $gte: start } } },
+      {
+        $group: {
+          _id: "$employee",
+          total: { $sum: "$count" },
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "_id",
+          as: "employeeInfo",
+        },
+      },
+      { $unwind: "$employeeInfo" },
+      {
+        $project: {
+          _id: 0,
+          employeeId: "$_id",
+          name: "$employeeInfo.name",
+          email: "$employeeInfo.email",
+          department: "$employeeInfo.department",
+          total: 1,
+        },
+      },
+      { $sort: { total: -1 } },
+    ]);
+
+    const companyTotal = summary.reduce((sum, e) => sum + e.total, 0);
+
+    res.json({ employees: summary, companyTotal, range });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// GET /api/office-activity/hr/employee/:employeeId?range=today|week|month
+export const getSingleEmployeeActivity = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { employeeId } = req?.params;
+    const range = (req.query.range as string) || "week";
+    const employeeObjectId = new mongoose.Types.ObjectId(employeeId);
+
+    const now = new Date();
+    const start = new Date();
+    if (range === "today") start.setHours(0, 0, 0, 0);
+    if (range === "week") start.setDate(now.getDate() - 7);
+    if (range === "month") start.setDate(now.getDate() - 30);
+
+    const byType = await OfficeActivity.aggregate([
+      { $match: { employee: employeeObjectId, date: { $gte: start } } },
+      { $group: { _id: "$activityType", total: { $sum: "$count" } } },
+      { $sort: { total: -1 } },
+    ]);
+
+    // দিনভিত্তিক ট্রেন্ডও দিচ্ছি — লাইন চার্টের জন্য
+    const byDate = await OfficeActivity.aggregate([
+      { $match: { employee: employeeObjectId, date: { $gte: start } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
+          total: { $sum: "$count" },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    res.json({
+      byType: byType.map((t) => ({ activityType: t._id, total: t.total })),
+      byDate: byDate.map((d) => ({ date: d._id, total: d.total })),
+    });
   } catch (err) {
     next(err);
   }
