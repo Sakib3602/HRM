@@ -121,7 +121,7 @@ const EmHome = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Navbar */}
-        <header className="h-20 bg-[#F2F8EC]  border-b border-[#E4E9E4] flex items-center justify-between px-6 shrink-0 z-10">
+        <header className="h-20 bg-[#F4F5FA]  border-b border-[#E4E9E4] flex items-center justify-between px-6 shrink-0 z-10">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -159,7 +159,7 @@ const EmHome = () => {
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto px-8 py-6 bg-[#F2F8EC]">
+        <main className="flex-1 overflow-auto px-8 py-6 bg-[#F4F5FA]">
           <Outlet />
         </main>
       </div>

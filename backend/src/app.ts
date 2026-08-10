@@ -12,6 +12,7 @@ import AnnouncementRoutes from "./routes/AnnouncementRoutes";
 import ChecklistRoutes from "./routes/ChecklistRoutes";
 import Jobreportroutes from "./routes/Jobreportroutes";
 import Incidentreportroutes from "./routes/Incidentreportroutes";
+import OfficeActivityRoutes from "./routes/OfficeActivityRoutes";
 
 
 
@@ -51,6 +52,7 @@ app.use("/api/meetings", MeetingRoutes);
 app.use("/api/checklists", ChecklistRoutes);
 app.use("/api/job-reports", Jobreportroutes);
 app.use("/api/incident-reports", Incidentreportroutes);
+app.use("/api/office-activity", OfficeActivityRoutes);
 
 
 app.use(notFound);
