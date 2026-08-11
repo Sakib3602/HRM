@@ -15,6 +15,6 @@ router.patch("/:id", hrOnly, updateUser);
 router.patch("/:id/onboarding", hrOnly, updateOnboardingProgress);
 router.delete("/:id", hrOnly, deleteUser);
 
-router.get("/allUsers", hrOnly, getAllUser);
+router.get("/allUsers", getAllUser);
 
 export default router;

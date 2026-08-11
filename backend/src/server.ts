@@ -1,8 +1,9 @@
 import dotenv from "dotenv";
 dotenv.config();
+import http from "http"; // ✅ নতুন import
 import app from "./app";
-
 import { connectDB } from "./config/db";
+import { initSocketServer } from "./socket/socketServer"; // ✅ নতুন import
 
 const PORT = process.env.PORT || 5000;
 
@@ -24,9 +25,16 @@ const start = async () => {
   checkSecrets();
   await connectDB();
 
-  
-  app.listen(PORT, () => {
+  // ✅ Express app কে raw http server এ wrap করছি,
+  // কারণ socket.io কে raw http server লাগে, শুধু express app যথেষ্ট না
+  const httpServer = http.createServer(app);
+
+  // ✅ Socket.io initialize করছি একই http server এ
+  initSocketServer(httpServer);
+
+  httpServer.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`💬 Socket.io ready for real-time chat`);
   });
 };
 

@@ -252,7 +252,7 @@ export const getAllUser = async (req: Request, res: Response, next: NextFunction
     const userCreatedBy = req.user?.id;
     const company = req.user?.company;
 
-    const users = await User.find({ userCreatedBy, company , isActive: true }).select("name email department role");
+    const users = await User.find({ company , isActive: true }).select("name email department role");
     res.json({ users });
   } catch (err) {
     next(err);

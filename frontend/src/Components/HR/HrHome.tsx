@@ -48,7 +48,7 @@ const HrHome = () => {
     { id: 'quick_task', icon: <FiCheckSquare size={20} />, label: 'Quick Task', url: '/dashboard/hr/quick-task' },
     { id: 'manage_employees', icon: <FiUsers size={20} />, label: 'Manage Employees', url: '/dashboard/hr/manage-employees' },
     { id: 'onboarding', icon: <FiUserPlus size={20} />, label: 'Onboarding', url: '/dashboard/hr/onboarding' },
-    { id: 'employee_record', icon: <FiFolder size={20} />, label: 'Employee Record', url: '/dashboard/hr/employee-record' },
+    { id: 'employee_record', icon: <FiFolder size={20} />, label: 'Employee Record', url: '/dashboard/hr/employee-records' },
     { id: 'interview_portal', icon: <FiMonitor size={20} />, label: 'Interview Portal', url: '/dashboard/hr/hr-interview' },
     { id: 'hr_documents', icon: <FiFileText size={20} />, label: 'HR Documents', url: '/dashboard/hr/hr-documents' },
     { id: 'meeting', icon: <FiCalendar size={20} />, label: 'Meeting & Announcements', url: '/dashboard/hr/hr-meetings' },
@@ -133,7 +133,7 @@ const HrHome = () => {
       <div className="flex-1 flex flex-col min-w-0">
         
         {/* Navbar (Updated: No background, no border, added live clock) */}
-        <header className="h-20 border-b border-[#E4E9E4] bg-[#F7FBF3]/90 backdrop-blur flex items-center justify-between px-6 shrink-0 z-10">
+        <header className="h-20 border-b border-[#E4E9E4] bg-[#F4F5FA]/90 backdrop-blur flex items-center justify-between px-6 shrink-0 z-10">
           {/* Left Side: Toggle & Time */}
           <div className="flex items-center gap-4">
             <button 
@@ -179,7 +179,7 @@ const HrHome = () => {
         </header>
 
         {/* Content Area */}
-        <main className="flex-1 overflow-auto px-8 pb-8 bg-[#F2F8EC]">
+        <main className="flex-1 overflow-auto px-8 pb-8 bg-[#F4F5FA]">
           {/* Outlet for dynamic routes */}
           <Outlet />
         </main>
