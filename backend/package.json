@@ -7,6 +7,8 @@
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "test": "node -r ts-node/register/transpile-only --test src/utils/clock.test.ts",
+    "seed": "ts-node-dev --transpile-only src/utils/seed.ts",
     "seed:admin": "ts-node-dev --transpile-only src/utils/seedAdmin.ts"
   },
   "keywords": [],
@@ -14,6 +16,10 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@tensorflow/tfjs-converter": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "@vladmandic/human": "^3.3.6",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.10.0",
     "cookie-parser": "^1.4.7",
@@ -25,6 +31,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.9.1",
     "multer": "^2.2.0",
+    "sharp": "^0.35.6",
     "socket.io": "^4.8.3"
   },
   "devDependencies": {

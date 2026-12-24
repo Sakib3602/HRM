@@ -3,15 +3,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   FiSend,
   FiUsers,
-  FiPlus,
   FiX,
   FiMessageCircle,
+  FiChevronLeft,
   FiSearch,
 } from 'react-icons/fi';
+import { Avatar, EmptyState } from '../../Common/ui';
 import useAxiosHr from '../../URI/useAxiosHr';
 import { AuthContext } from '../../Common/AUTH/AuthProvider';
 import { getSocket } from '../../URI/socket';
-import ddImage from '../../assets/dd.png';
 
 // ---------------- Types ----------------
 interface EmployeeOption {
@@ -51,11 +51,6 @@ interface MessageItem {
   createdAt: string;
 }
 
-const getInitials = (name?: string) =>
-  name?.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase() ?? '?';
-
-const avatarPalette = ['bg-[#8FB978]', 'bg-[#6FA05C]', 'bg-[#5C8A4B]', 'bg-[#A9C98F]', 'bg-[#7CA666]', 'bg-[#4F7A3D]'];
-const getAvatarColor = (name?: string) => avatarPalette[(name?.charCodeAt(0) ?? 0) % avatarPalette.length];
 
 const formatTime = (dateStr: string) =>
   new Date(dateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -275,6 +270,12 @@ const HrChat: React.FC = () => {
     }
   }, [messages]);
 
+  // Phone view: back to the chat list
+  const closeChat = () => {
+    if (activeChatIdRef.current) socketRef.current.emit('leave-chat', activeChatIdRef.current);
+    setActiveChatId(null);
+  };
+
   // ---------------- Helper: চ্যাটের display নাম বের করা ----------------
   const getChatDisplayName = (chat: ChatItem) => {
     if (chat.isGroup) return chat.groupName;
@@ -291,30 +292,30 @@ const HrChat: React.FC = () => {
   );
 
   return (
-    <div className="poppins-regular h-[calc(100vh-140px)] flex bg-white rounded-2xl border border-[#DDEAC5] shadow-sm overflow-hidden">
+    <div className="card flex h-[calc(100dvh-7rem)] overflow-hidden lg:h-[calc(100dvh-8rem)]">
       {/* ================= বাম Sidebar — Employee list + Existing chats ================= */}
-      <div className="w-80 border-r border-[#E4E9E4] flex flex-col shrink-0">
-        {/* Header + Create Group বাটন */}
-        <div className="p-4 border-b border-[#E4E9E4] flex items-center justify-between">
-          <h2 className="font-bold text-[#2C3E2F] text-sm">Team Chat</h2>
+      <div className={`w-full shrink-0 flex-col border-r border-line md:flex md:w-72 xl:w-80 ${activeChatId ? 'hidden' : 'flex'}`}>
+        {/* Header + Create group বাটন */}
+        <div className="p-4 border-b border-line flex items-center justify-between">
+          <h1 className="text-base font-medium text-ink">Team chat</h1>
           <button
             onClick={() => setShowGroupModal(true)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-white bg-[#8FB978] hover:bg-[#7CA666] px-3 py-1.5 rounded-lg transition-colors"
+            className="btn btn-sm btn-primary"
           >
-            <FiUsers size={13} /> New Group
+            <FiUsers size={13} /> New group
           </button>
         </div>
 
         {/* Search */}
-        <div className="p-3 border-b border-[#E4E9E4]">
+        <div className="p-3 border-b border-line">
           <div className="relative">
-            <FiSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CAA9C]" />
+            <FiSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               type="text"
-              placeholder="Search employees..."
+              placeholder="Search"
               value={sidebarSearch}
               onChange={(e) => setSidebarSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg text-xs text-[#2C3E2F] focus:outline-none focus:border-[#8FB978] transition-colors"
+              className="field pl-9"
             />
           </div>
         </div>
@@ -323,7 +324,7 @@ const HrChat: React.FC = () => {
           {/* ---- Existing chats (recent conversations, group + direct) ---- */}
           {myChats.length > 0 && (
             <div>
-              <p className="px-4 pt-3 pb-1 text-[10px] font-bold text-[#9CAA9C] uppercase tracking-wide">Recent</p>
+              <p className="px-4 pt-3 pb-1 text-xs font-medium text-ink-3">Recent</p>
               {myChats.map((chat) => {
                 const displayName = getChatDisplayName(chat);
                 const otherParticipant = !chat.isGroup
@@ -336,24 +337,18 @@ const HrChat: React.FC = () => {
                     key={chat._id}
                     onClick={() => openChat(chat._id)}
                     className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
-                      activeChatId === chat._id ? 'bg-[#E8F2D9]' : 'hover:bg-[#F2F8EC]'
+                      activeChatId === chat._id ? 'bg-raised' : 'hover:bg-raised'
                     }`}
                   >
                     <div className="relative shrink-0">
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold ${
-                          chat.isGroup ? 'bg-[#4F7A3D]' : getAvatarColor(displayName)
-                        }`}
-                      >
-                        {chat.isGroup ? <FiUsers size={14} /> : getInitials(displayName)}
-                      </div>
+                      <Avatar name={displayName} icon={chat.isGroup ? <FiUsers size={16} /> : undefined} />
                       {!chat.isGroup && isOnline && (
-                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-ok border-2 border-card" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[#2C3E2F] truncate">{displayName}</p>
-                      <p className="text-xs text-[#9CAA9C] truncate">
+                      <p className="text-sm font-medium text-ink truncate">{displayName}</p>
+                      <p className="text-xs text-ink-3 truncate">
                         {chat.lastMessage ? chat.lastMessage.text : 'No messages yet'}
                       </p>
                     </div>
@@ -365,26 +360,24 @@ const HrChat: React.FC = () => {
 
           {/* ---- সব company employee (নতুন চ্যাট শুরু করার জন্য) ---- */}
           <div>
-            <p className="px-4 pt-3 pb-1 text-[10px] font-bold text-[#9CAA9C] uppercase tracking-wide">All Employees</p>
+            <p className="px-4 pt-3 pb-1 text-xs font-medium text-ink-3">Everyone</p>
             {filteredEmployees.map((emp) => {
               const isOnline = onlineUserIds.has(emp._id);
               return (
                 <button
                   key={emp._id}
                   onClick={() => startDirectChatMutation.mutate(emp._id)}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-[#F2F8EC] transition-colors"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-raised"
                 >
                   <div className="relative shrink-0">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold ${getAvatarColor(emp.name)}`}>
-                      {getInitials(emp.name)}
-                    </div>
+                    <Avatar name={emp.name} />
                     {isOnline && (
-                      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />
+                      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-ok border-2 border-card" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[#2C3E2F] truncate">{emp.name}</p>
-                    <p className="text-xs text-[#9CAA9C] truncate">
+                    <p className="text-sm font-medium text-ink truncate">{emp.name}</p>
+                    <p className="text-xs text-ink-3 truncate">
                       {isOnline ? 'Active now' : emp.department}
                     </p>
                   </div>
@@ -396,28 +389,24 @@ const HrChat: React.FC = () => {
       </div>
 
       {/* ================= ডান পাশ — Chat window ================= */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className={`min-w-0 flex-1 flex-col md:flex ${activeChatId ? 'flex' : 'hidden'}`}>
         {!activeChatId ? (
           // কোনো চ্যাট এখনো খোলা নেই — empty state
-          <div className="flex-1 flex flex-col items-center justify-center gap-3">
-            <img src={ddImage} alt="No chat selected" className="w-56 h-56 object-contain" />
-            <p className="text-[#2C3E2F] font-semibold text-sm">Select an employee to start chatting</p>
+          <div className="flex flex-1 items-center justify-center">
+            <EmptyState icon={<FiMessageCircle size={24} />} title="Select an employee to start chatting" />
           </div>
         ) : (
           <>
             {/* Chat header */}
-            <div className="h-16 border-b border-[#E4E9E4] flex items-center px-5 gap-3 shrink-0">
-              <div
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold ${
-                  activeChat?.isGroup ? 'bg-[#4F7A3D]' : getAvatarColor(activeChatDisplayName)
-                }`}
-              >
-                {activeChat?.isGroup ? <FiUsers size={14} /> : getInitials(activeChatDisplayName)}
-              </div>
+            <div className="h-16 border-b border-line flex items-center px-5 gap-3 shrink-0">
+              <button type="button" aria-label="Back to all chats" onClick={closeChat} className="icon-btn -ml-2 md:hidden">
+                <FiChevronLeft size={18} />
+              </button>
+              <Avatar name={activeChatDisplayName} icon={activeChat?.isGroup ? <FiUsers size={16} /> : undefined} />
               <div>
-                <p className="text-sm font-bold text-[#2C3E2F]">{activeChatDisplayName}</p>
+                <p className="text-sm font-medium text-ink">{activeChatDisplayName}</p>
                 {activeChat?.isGroup && (
-                  <p className="text-xs text-[#9CAA9C]">{activeChat.participants.length} members</p>
+                  <p className="text-xs text-ink-3">{activeChat.participants.length} members</p>
                 )}
               </div>
             </div>
@@ -426,11 +415,11 @@ const HrChat: React.FC = () => {
             <div
               ref={messagesContainerRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto px-5 py-4 space-y-3 bg-[#F2F8EC]/40"
+              className="flex-1 overflow-y-auto px-5 py-4 space-y-3 bg-page"
             >
               {loadingOlder && (
                 <div className="flex justify-center py-2">
-                  <div className="w-5 h-5 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
+                  <div className="spinner" />
                 </div>
               )}
 
@@ -441,18 +430,18 @@ const HrChat: React.FC = () => {
                     <div className={`max-w-[70%] ${isMine ? 'items-end' : 'items-start'} flex flex-col`}>
                       {/* Group chat এ কার মেসেজ সেটা বোঝানোর জন্য নাম দেখাচ্ছি (নিজের ছাড়া) */}
                       {!isMine && activeChat?.isGroup && (
-                        <span className="text-[10px] font-semibold text-[#6B7D6B] mb-0.5 px-1">{msg.sender.name}</span>
+                        <span className="text-xs font-medium text-ink-2 mb-0.5 px-1">{msg.sender.name}</span>
                       )}
                       <div
-                        className={`px-4 py-2.5 rounded-2xl text-sm ${
+                        className={`px-4 py-2.5 text-sm ${
                           isMine
-                            ? 'bg-[#8FB978] text-white rounded-br-sm'
-                            : 'bg-white border border-[#E4E9E4] text-[#2C3E2F] rounded-bl-sm'
+                            ? 'bg-accent-soft text-ink'
+                            : 'border border-line bg-card text-ink'
                         }`}
                       >
                         {msg.text}
                       </div>
-                      <span className="text-[10px] text-[#9CAA9C] mt-0.5 px-1">{formatTime(msg.createdAt)}</span>
+                      <span className="text-xs text-ink-3 mt-0.5 px-1">{formatTime(msg.createdAt)}</span>
                     </div>
                   </div>
                 );
@@ -461,19 +450,20 @@ const HrChat: React.FC = () => {
             </div>
 
             {/* Message input */}
-            <div className="p-4 border-t border-[#E4E9E4] flex items-center gap-2 shrink-0">
+            <div className="p-4 border-t border-line flex items-center gap-2 shrink-0">
               <input
                 type="text"
                 value={messageInput}
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Type a message..."
-                className="flex-1 px-4 py-2.5 bg-[#F2F8EC] border border-[#E4E9E4] rounded-full text-sm text-[#2C3E2F] placeholder-[#9CAA9C] focus:outline-none focus:border-[#8FB978] transition-colors"
+                placeholder="Type a message"
+                className="field flex-1"
               />
               <button
                 onClick={handleSendMessage}
                 disabled={!messageInput.trim()}
-                className="w-10 h-10 rounded-full bg-[#8FB978] hover:bg-[#7CA666] disabled:opacity-50 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 transition-colors"
+                aria-label="Send message"
+                className="btn btn-primary w-10 px-0"
               >
                 <FiSend size={16} />
               </button>
@@ -484,32 +474,32 @@ const HrChat: React.FC = () => {
 
       {/* ================= Create Group Modal ================= */}
       {showGroupModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E9E4]">
-              <h3 className="font-bold text-[#2C3E2F]">Create Group Chat</h3>
-              <button onClick={() => setShowGroupModal(false)} className="text-[#9CAA9C] hover:text-[#2C3E2F]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md overflow-hidden border border-line bg-card shadow-float">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+              <h3 className="font-medium text-ink">New group</h3>
+              <button onClick={() => setShowGroupModal(false)} className="text-ink-3 hover:text-ink">
                 <FiX size={20} />
               </button>
             </div>
 
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Group name</label>
+                <label className="label">Group name</label>
                 <input
                   type="text"
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
-                  placeholder="e.g. Sales Team"
-                  className="w-full px-3.5 py-2.5 bg-[#F2F8EC] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] focus:outline-none focus:border-[#8FB978] transition-colors"
+                  placeholder="e.g. Banani site crew"
+                  className="field"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">
+                <label className="label">
                   Select members ({selectedForGroup.length} selected)
                 </label>
-                <div className="border border-[#E4E9E4] rounded-lg max-h-52 overflow-y-auto p-2 bg-[#F2F8EC]">
+                <div className="border border-line max-h-52 overflow-y-auto p-2">
                   {employees
                     .filter((e) => e._id !== user?._id)
                     .map((emp) => {
@@ -517,8 +507,8 @@ const HrChat: React.FC = () => {
                       return (
                         <label
                           key={emp._id}
-                          className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-sm transition-colors ${
-                            checked ? 'bg-[#DDEAC5]' : 'hover:bg-white'
+                          className={`flex items-center gap-2.5 px-2.5 py-2 cursor-pointer text-sm transition-colors ${
+                            checked ? 'bg-raised' : 'hover:bg-raised'
                           }`}
                         >
                           <input
@@ -528,10 +518,10 @@ const HrChat: React.FC = () => {
                               if (e.target.checked) setSelectedForGroup((prev) => [...prev, emp._id]);
                               else setSelectedForGroup((prev) => prev.filter((id) => id !== emp._id));
                             }}
-                            className="w-4 h-4 rounded border-[#C7D6BF] text-[#8FB978] focus:ring-[#8FB978]"
+                            className="size-4 shrink-0"
                           />
-                          <span className="text-[#2C3E2F]">{emp.name}</span>
-                          <span className="text-[#9CAA9C] text-xs">— {emp.department}</span>
+                          <span className="text-ink">{emp.name}</span>
+                          <span className="text-ink-3 text-xs">{emp.department}</span>
                         </label>
                       );
                     })}
@@ -539,19 +529,19 @@ const HrChat: React.FC = () => {
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-[#F2F8EC] border-t border-[#E4E9E4] flex justify-end gap-3">
+            <div className="px-6 py-4 border-t border-line flex justify-end gap-3">
               <button
                 onClick={() => setShowGroupModal(false)}
-                className="px-4 py-2 rounded-lg text-sm font-semibold text-[#6B7D6B] hover:bg-white transition-colors"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 onClick={() => createGroupMutation.mutate()}
                 disabled={!groupName.trim() || selectedForGroup.length < 2 || createGroupMutation.isPending}
-                className="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-[#8FB978] hover:bg-[#7CA666] disabled:opacity-50 transition-colors"
+                className="btn btn-primary"
               >
-                {createGroupMutation.isPending ? 'Creating...' : 'Create Group'}
+                {createGroupMutation.isPending ? 'Creating' : 'Create group'}
               </button>
             </div>
           </div>

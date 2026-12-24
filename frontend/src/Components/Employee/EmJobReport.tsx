@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { EmptyState, JobTag, Loading } from '../../Common/ui';
+import { Link } from "react-router-dom";
 import useAxiosEmployee from "../../URI/useAxiosEmployee";
 
 
@@ -93,110 +95,115 @@ export default function JobReportPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Job Report</h1>
-        <p className="text-gray-500 text-sm">Log completed work</p>
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">Job report</h1>
+        <p className="text-ink-2 text-sm">One report per job, linked to today's checklist</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Daily Job Report</h2>
+      <div className="card p-6">
+        <h2 className="font-medium text-ink mb-4">Work done today</h2>
 
         {error && (
-          <div className="mb-4 rounded-lg bg-red-50 text-red-600 text-sm px-4 py-2">{error}</div>
+          <div className="mb-4 bg-bad-soft text-bad text-sm px-4 py-2">{error}</div>
         )}
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Job Number</label>
+            <label className="label">Job number</label>
             <input
               type="text"
               value={jobNumber || ""}
               placeholder={jobNumberNote ? "Submit today's checklist first" : "Job number"}
               readOnly
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-600"
+              className="field"
             />
             {jobNumberNote && (
-              <p className="text-xs text-red-500 mt-1">{jobNumberNote}</p>
+              <p className="mt-1 text-xs text-ink-2">
+                {jobNumberNote}{" "}
+                <Link to="/dashboard/employee/checklist" className="font-medium text-accent-ink underline underline-offset-2">
+                  Open checklist
+                </Link>
+              </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Customer / Company</label>
+            <label className="label">Customer or company</label>
             <input
               type="text"
               name="customerName"
               value={form.customerName}
               onChange={handleChange}
-              placeholder="Customer name"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              placeholder="e.g. Square Hospital"
+              className="field"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
+            <label className="label">Start time</label>
             <input
               type="time"
               name="startTime"
               value={form.startTime}
               onChange={handleChange}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Finish Time</label>
+            <label className="label">Finish time</label>
             <input
               type="time"
               name="finishTime"
               value={form.finishTime}
               onChange={handleChange}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Site address</label>
+            <label className="label">Site address</label>
             <textarea
               name="siteAddress"
               value={form.siteAddress}
               onChange={handleChange}
               rows={2}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Work completed</label>
+            <label className="label">Work completed</label>
             <textarea
               name="workCompleted"
               value={form.workCompleted}
               onChange={handleChange}
               rows={3}
-              placeholder="Describe the work carried out..."
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              placeholder="e.g. Replaced outdoor unit fan motor"
+              className="field"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Equipment used</label>
+            <label className="label">Equipment used</label>
             <textarea
               name="equipmentUsed"
               value={form.equipmentUsed}
               onChange={handleChange}
               rows={2}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Issues / recommendations</label>
+            <label className="label">Issues or recommendations</label>
             <textarea
               name="issuesRecommendations"
               value={form.issuesRecommendations}
               onChange={handleChange}
               rows={2}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             />
           </div>
 
@@ -204,43 +211,43 @@ export default function JobReportPage() {
             <button
               type="submit"
               disabled={submitting || !jobNumber}
-              className="bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white font-medium px-5 py-2 rounded-lg"
+              className="btn btn-primary"
             >
-              {submitting ? "Submitting..." : "Submit report"}
+              {submitting ? "Submitting" : "Submit report"}
             </button>
           </div>
         </form>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Your job reports</h2>
+      <div className="card overflow-hidden">
+        <h2 className="font-medium text-ink border-b border-line px-6 py-4">Your job reports</h2>
 
         {loading ? (
-          <p className="text-sm text-gray-500">Loading...</p>
+          <Loading />
         ) : reports.length === 0 ? (
-          <p className="text-sm text-gray-500">No job reports submitted yet.</p>
+          <EmptyState title="No job reports yet" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="table">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-gray-500 border-b">
-                  <th className="py-2 pr-4">Job #</th>
-                  <th className="py-2 pr-4">Customer</th>
-                  <th className="py-2 pr-4">Time</th>
-                  <th className="py-2 pr-4">Summary</th>
-                  <th className="py-2 pr-4">Status</th>
+                <tr>
+                  <th>Job number</th>
+                  <th>Customer</th>
+                  <th>Time</th>
+                  <th>Summary</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {reports.map((r) => (
                   <tr key={r._id} className="border-b last:border-0">
-                    <td className="py-2 pr-4 text-orange-600 font-medium">{r.jobNumber}</td>
-                    <td className="py-2 pr-4">{r.customerName}</td>
-                    <td className="py-2 pr-4">
+                    <td><JobTag>{r.jobNumber}</JobTag></td>
+                    <td>{r.customerName}</td>
+                    <td>
                       {r.startTime}–{r.finishTime}
                     </td>
-                    <td className="py-2 pr-4 max-w-xs truncate">{r.workCompleted}</td>
-                    <td className="py-2 pr-4 capitalize">{r.status}</td>
+                    <td className="max-w-xs truncate">{r.workCompleted}</td>
+                    <td className="capitalize">{r.status}</td>
                   </tr>
                 ))}
               </tbody>

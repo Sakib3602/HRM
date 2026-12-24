@@ -1,124 +1,306 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
 @import "tailwindcss";
 
-input:not([type="checkbox"]):not([type="radio"]),
-textarea,
-select {
-  background-color: #F9FAFB !important;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand green #607E2D, one neutral ramp per theme. Every colour in the app comes from here. */
+:root {
+  color-scheme: light;
+  --page: #f0f2eb;
+  --side: #ffffff;
+  --card: #ffffff;
+  --raised: #eef2e5;
+  --thead: #f6f8f1;
+  --ink: #171c10;
+  --ink-2: #464e3b;
+  --ink-3: #5f6754;
+  --line: #dce1d1;
+  --line-strong: #bcc5ab;
+  --accent: #607e2d;
+  --accent-hover: #4f6925;
+  --on-accent: #ffffff;
+  --accent-ink: #4a6322;
+  --accent-soft: #e2ebd0;
+  --ok: #4a6322;
+  --ok-soft: #e2ebd0;
+  --bad: #b3261e;
+  --bad-soft: #fae7e5;
+  --info: #2a5f86;
+  --info-soft: #e3edf4;
+  --chart-1: #607e2d;
+  --chart-2: #a9c179;
+  --chart-0: #e4e9d9;
+  --float: 0 8px 24px rgb(23 28 16 / 0.14);
 }
 
-input:not([type="checkbox"]):not([type="radio"]):focus,
-textarea:focus,
-select:focus {
-  background-color: #F9FAFB !important;
+/* .on-dark keeps the sidebar, top nav and photo panels dark inside the light theme */
+.dark,
+.on-dark {
+  color-scheme: dark;
+  --page: #141415;
+  --side: #0f0f10;
+  --card: #19191b;
+  --raised: #242426;
+  --thead: transparent;
+  --ink: #ededed;
+  --ink-2: #ababb0;
+  --ink-3: #8e8e94;
+  --line: rgb(237 237 237 / 0.09);
+  --line-strong: rgb(237 237 237 / 0.18);
+  --accent: #8fb04f;
+  --accent-hover: #a2c262;
+  --on-accent: #10160a;
+  --accent-ink: #a9c96b;
+  --accent-soft: #222b16;
+  --ok: #a9c96b;
+  --ok-soft: #222b16;
+  --bad: #f27d7f;
+  --bad-soft: #331c1d;
+  --info: #86b5e6;
+  --info-soft: #192637;
+  --chart-1: #8fb04f;
+  --chart-2: #546d2b;
+  --chart-0: #242426;
+  --float: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+.on-dark {
+  color: var(--ink);
+}
+:root:not(.dark) .on-dark {
+  --side: #1b2312;
+  --card: #243016;
+  --raised: #2d3a1d;
+  --ink-2: #c3ccb6;
+  --ink-3: #98a389;
+  --line: rgb(255 255 255 / 0.1);
 }
 
-
-
-.poppins-thin {
-  font-family: "Poppins", sans-serif;
-  font-weight: 100;
-  font-style: normal;
+@theme inline {
+  --font-sans: "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-side: var(--side);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-thead: var(--thead);
+  --color-chart-0: var(--chart-0);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --shadow-float: var(--float);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.poppins-extralight {
-  font-family: "Poppins", sans-serif;
-  font-weight: 200;
-  font-style: normal;
+@layer base {
+  body {
+    @apply bg-page font-sans text-sm text-ink antialiased;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Native boxes have round corners, so draw a square one */
+  input[type="checkbox"] {
+    @apply grid size-[18px] shrink-0 cursor-pointer appearance-none place-content-center border border-ink-3 bg-card;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    @apply size-2.5 bg-on-accent opacity-0;
+    clip-path: polygon(14% 44%, 0 65%, 43% 100%, 100% 16%, 80% 0, 40% 62%);
+  }
+  input[type="checkbox"]:checked {
+    @apply border-accent bg-accent;
+  }
+  input[type="checkbox"]:checked::before {
+    opacity: 1;
+  }
 }
 
-.poppins-light {
-  font-family: "Poppins", sans-serif;
-  font-weight: 300;
-  font-style: normal;
+@layer components {
+  .page-title {
+    @apply text-2xl font-medium text-ink;
+  }
+  .card {
+    @apply border border-line bg-card;
+  }
+  .label {
+    @apply mb-2 block text-[13px] font-medium text-ink-2;
+  }
+  .field {
+    @apply h-10 w-full border border-line-strong bg-card px-3 text-sm text-ink transition-colors;
+  }
+  textarea.field {
+    @apply h-auto resize-none py-2;
+  }
+  .field::placeholder {
+    color: var(--ink-3);
+  }
+  .field:hover {
+    border-color: var(--ink-3);
+  }
+  .field:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  :is(input, textarea).field:read-only {
+    @apply bg-raised text-ink-2;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-bad;
+  }
+
+  .btn {
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 px-4 text-sm font-medium whitespace-nowrap transition-[background-color,color,border-color,scale];
+  }
+  .btn:active:not(:disabled) {
+    scale: 0.98;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .btn-sm {
+    @apply h-8 px-3 text-[13px];
+  }
+  .btn-primary {
+    @apply bg-accent text-on-accent;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+  .btn-secondary {
+    @apply border border-line-strong bg-card text-ink;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--raised);
+  }
+  .btn-danger {
+    @apply border border-line-strong bg-card text-ink-2;
+  }
+  .btn-danger:hover:not(:disabled) {
+    @apply border-transparent bg-bad-soft text-bad;
+  }
+  .icon-btn {
+    @apply inline-flex size-9 shrink-0 items-center justify-center text-ink-2 transition-colors;
+  }
+  .icon-btn:hover {
+    @apply bg-raised text-ink;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 bg-raised px-2 py-1 text-xs font-medium whitespace-nowrap text-ink-2;
+  }
+
+  .table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-line bg-thead px-4 py-3 text-[13px] font-medium whitespace-nowrap text-ink-3;
+  }
+  .table td {
+    @apply border-b border-line px-4 py-3 align-middle text-ink-2;
+  }
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .table tbody tr {
+    @apply transition-colors;
+  }
+  .table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--raised) 50%, transparent);
+  }
+  .table :is(th, td):first-child {
+    @apply pl-6;
+  }
+  .table :is(th, td):last-child {
+    @apply pr-6;
+  }
+
+  /* Signature: job numbers look like the punched tag tied to a job */
+  .job-tag {
+    @apply relative inline-flex h-6 items-center bg-accent-soft pr-2 pl-6 font-mono text-xs font-medium whitespace-nowrap text-accent-ink;
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  }
+  .job-tag::before {
+    content: "";
+    @apply absolute top-1/2 left-2.5 size-1.5 -translate-y-1/2 bg-card;
+  }
+
+  /* Map (leaflet) in the app's own colours and square corners */
+  .map-pin {
+    @apply flex h-7 min-w-7 items-center justify-center border-2 border-card px-1 font-sans text-xs font-medium;
+  }
+  .map-pin-stop {
+    @apply bg-accent-soft text-accent-ink;
+  }
+  .map-pin-end {
+    @apply bg-accent text-on-accent;
+  }
+
+  .spinner {
+    @apply relative block h-0.5 w-24 overflow-hidden bg-line-strong;
+  }
+  .spinner::after {
+    content: "";
+    @apply absolute inset-y-0 left-0 w-1/3 bg-accent;
+    animation: slide 1.1s ease-in-out infinite;
+  }
+  @keyframes slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
 }
 
-.poppins-regular {
-  font-family: "Poppins", sans-serif;
-  font-weight: 400;
-  font-style: normal;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 
-.poppins-medium {
-  font-family: "Poppins", sans-serif;
-  font-weight: 500;
-  font-style: normal;
+/* After leaflet's own styles, which load later and are not in a layer */
+.leaflet-container {
+  font: inherit !important;
+  background: var(--raised) !important;
 }
-
-.poppins-semibold {
-  font-family: "Poppins", sans-serif;
-  font-weight: 600;
-  font-style: normal;
+.map-route {
+  stroke: var(--accent);
 }
-
-.poppins-bold {
-  font-family: "Poppins", sans-serif;
-  font-weight: 700;
-  font-style: normal;
+.leaflet-container :is(.leaflet-bar, .leaflet-bar a, .leaflet-tooltip) {
+  border-radius: 0 !important;
 }
-
-.poppins-extrabold {
-  font-family: "Poppins", sans-serif;
-  font-weight: 800;
-  font-style: normal;
+.leaflet-container :is(.leaflet-bar a, .leaflet-tooltip, .leaflet-control-attribution, .leaflet-control-attribution a) {
+  background: var(--card) !important;
+  color: var(--ink) !important;
 }
-
-.poppins-black {
-  font-family: "Poppins", sans-serif;
-  font-weight: 900;
-  font-style: normal;
+.leaflet-container .leaflet-tooltip::before {
+  display: none;
 }
-
-.poppins-thin-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 100;
-  font-style: italic;
-}
-
-.poppins-extralight-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 200;
-  font-style: italic;
-}
-
-.poppins-light-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 300;
-  font-style: italic;
-}
-
-.poppins-regular-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 400;
-  font-style: italic;
-}
-
-.poppins-medium-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 500;
-  font-style: italic;
-}
-
-.poppins-semibold-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 600;
-  font-style: italic;
-}
-
-.poppins-bold-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 700;
-  font-style: italic;
-}
-
-.poppins-extrabold-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 800;
-  font-style: italic;
-}
-
-.poppins-black-italic {
-  font-family: "Poppins", sans-serif;
-  font-weight: 900;
-  font-style: italic;
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85);
 }

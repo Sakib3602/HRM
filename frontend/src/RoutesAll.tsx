@@ -22,6 +22,9 @@ import EmOfficeActivity from "./Components/Employee/EmOfficeActivity";
 import EmChat from "./Components/Employee/EmChat";
 import HrOfficeActivity from "./Components/HR/HrOfficeActivity";
 import HrEmployeeRecord from "./Components/HR/HrEmployeeRecord";
+import HrActivityFeed from "./Components/HR/HrActivityFeed";
+import HrAttendance from "./Components/HR/HrAttendance";
+import HrShift from "./Components/HR/HrShift";
 import HrChat from "./Components/HR/HrChat";
 
 const RoutesAll = () => {
@@ -41,12 +44,15 @@ const RoutesAll = () => {
         <Route index element={<HrDashboard />} />
         <Route path="quick-task" element={<HrQuickTask />} />
         <Route path="manage-employees" element={<HrManageEmployee />} />
+        <Route path="attendance" element={<HrAttendance />} />
+        <Route path="attendance/:id" element={<HrShift />} />
         <Route path="onboarding" element={<HrOnbording />} />
         <Route path="hr-documents" element={<HrDocuments />} />
         <Route path="hr-meetings" element={<HrMeetings />} />
         <Route path="hr-interview" element={<HrInterview />} />
         <Route path="office-activity" element={<HrOfficeActivity />} />
         <Route path="employee-records" element={<HrEmployeeRecord   />} />
+        <Route path="activity-feed" element={<HrActivityFeed />} />
         <Route path="team-chat" element={<HrChat   />} />
       </Route>
 

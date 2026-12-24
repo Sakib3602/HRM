@@ -1,3 +1,6 @@
+import { Attendance } from "../models/Attendance/Attendance";
+import { FacePhoto } from "../models/Face/FacePhoto";
+import { FaceProfile } from "../models/Face/FaceProfile";
 import { Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 
@@ -240,6 +243,12 @@ export const deleteUser = async (req: Request, res: Response, next: NextFunction
     );
 
     if (!user) throw new AppError("User not found", 404);
+    // Face data must not outlive the job
+    await Promise.all([
+      FaceProfile.deleteOne({ employee: user._id }),
+      FacePhoto.deleteMany({ employee: user._id }),
+      Attendance.updateMany({ employee: user._id, open: true }, { open: false, clockOutAt: new Date() }),
+    ]);
     res.json({ message: "User removed", user });
   } catch (err) {
     next(err);

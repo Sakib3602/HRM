@@ -18,7 +18,9 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  const statusCode = err.statusCode || 500;
+  // A malformed id or a file that is too big is the sender's mistake, not a server fault
+  const badInput = err.name === "CastError" || err.name === "MulterError";
+  const statusCode = err.statusCode || (badInput ? 400 : 500);
   res.status(statusCode).json({
     message: err.message || "Something went wrong",
     ...(process.env.NODE_ENV === "development" && { stack: err.stack }),

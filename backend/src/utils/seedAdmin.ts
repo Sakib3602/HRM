@@ -30,6 +30,7 @@ const run = async () => {
     passwordHash,
     role: "hr",
     department: "Human Resources",
+    company: "Genesys",
     mustChangePassword: true,
   });
 

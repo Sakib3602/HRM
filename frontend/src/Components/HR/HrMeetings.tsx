@@ -4,12 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   FiCalendar,
   FiSpeaker,
-  FiUsers,
-  FiTrash2,
+    FiTrash2,
   FiClock,
   FiInbox,
   FiChevronDown,
 } from 'react-icons/fi';
+import { Avatar, EmptyState, Loading } from '../../Common/ui';
 import useAxiosHr from '../../URI/useAxiosHr';
 import { useAlert } from '../../Common/Alert/useAlert';
 import Alert from '../../Common/Alert/Alert';
@@ -53,18 +53,11 @@ interface Meeting {
   createdBy: { name: string };
 }
 
-const getInitials = (name?: string) =>
-  name
-    ?.split(' ')
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() ?? '?';
 
-const avatarPalette = ['bg-[#8FB978]', 'bg-[#7FA867]', 'bg-[#DDEAC5]', 'bg-[#6B7D6B]', 'bg-[#D7C58A]', 'bg-[#A8B88B]'];
-const getAvatarColor = (name?: string) => avatarPalette[(name?.charCodeAt(0) ?? 0) % avatarPalette.length];
+// date comes from the API as a full ISO string, so only its day part is joined with the time
+const meetingTime = (m: Meeting) => new Date(`${m.date.slice(0, 10)}T${m.time}`).getTime();
 
-const isMeetingPast = (m: Meeting) => new Date(`${m.date}T${m.time}`).getTime() < Date.now();
+const isMeetingPast = (m: Meeting) => meetingTime(m) < Date.now();
 
 const formatDate = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -160,7 +153,7 @@ const HrMeeting: React.FC = () => {
   });
 
   const sortedMeetings = useMemo(
-    () => [...meetings].sort((a, b) => new Date(`${a.date}T${a.time}`).getTime() - new Date(`${b.date}T${b.time}`).getTime()),
+    () => [...meetings].sort((a, b) => meetingTime(a) - meetingTime(b)),
     [meetings]
   );
 
@@ -170,7 +163,7 @@ const HrMeeting: React.FC = () => {
       return res.data;
     },
     onSuccess: () => {
-      showAlert({ type: 'success', title: 'Meeting scheduled', message: 'Invited employees have been notified.', duration: 3 });
+      showAlert({ type: 'success', title: 'Meeting scheduled', message: 'It is now on the list for everyone you invited.', duration: 3 });
       resetMeeting();
       setShowMeetingForm(false);
       queryClient.invalidateQueries({ queryKey: ['meetings'] });
@@ -198,67 +191,67 @@ const HrMeeting: React.FC = () => {
   });
 
   return (
-    <div className="mt-5 poppins-regular space-y-6">
+    <div className="space-y-6">
       {alert && (
         <Alert type={alert.type} title={alert.title} message={alert.message} duration={alert.duration} onClose={hideAlert} />
       )}
 
       <div>
-        <h1 className="text-xl font-bold text-[#2C3E2F]">Meetings & Announcements</h1>
-        <p className="text-sm text-[#6B7D6B] mt-1">Schedule meetings and post company-wide announcements.</p>
+        <h1 className="page-title">Meetings and announcements</h1>
+        <p className="mt-1 text-ink-2">Schedule meetings and post company-wide announcements</p>
       </div>
 
       {/* ================= ANNOUNCEMENTS ================= */}
-      <div className="bg-white rounded-2xl border border-[#E4E9E4] shadow-sm overflow-hidden">
+      <div className="card overflow-hidden">
         <button
           onClick={() => setShowAnnouncementForm((v) => !v)}
-          className="w-full flex items-center justify-between px-6 py-5 hover:bg-[#F3F8EE] transition-colors"
+          className="w-full flex items-center justify-between px-6 py-5 hover:bg-raised transition-colors"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#E8F2D9] flex items-center justify-center text-[#8FB978]">
-              <FiSpeaker size={16} />
-            </div>
             <div className="text-left">
-              <h2 className="text-base font-bold text-[#2C3E2F]">Announcements</h2>
-              <p className="text-xs text-[#9CAD9B]">{announcements.length} posted</p>
+              <h2 className="text-base font-medium text-ink">Announcements</h2>
+              <p className="text-xs text-ink-3">{announcements.length} posted</p>
             </div>
           </div>
-          <FiChevronDown size={18} className={`text-[#9CAD9B] transition-transform ${showAnnouncementForm ? 'rotate-180' : ''}`} />
+          <span className="flex items-center gap-2 text-[13px] text-ink-2">
+            {showAnnouncementForm ? 'Close form' : 'Add new'}
+            <FiChevronDown size={16} className={`transition-transform ${showAnnouncementForm ? 'rotate-180' : ''}`} />
+          </span>
         </button>
 
         {showAnnouncementForm && (
-          <div className="px-6 pb-6 border-t border-[#EEF2ED] pt-5">
+          <div className="px-6 pb-6 border-t border-line pt-5">
             <form onSubmit={handleSubmitAnnouncement((data) => createAnnouncementMutation.mutate(data))} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate>
               <div>
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Title</label>
+                <label className="label">Title</label>
                 <input
                   type="text"
                   placeholder="e.g. Office closed on Friday"
-                  className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAD9B] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+                  className="field"
                   {...registerAnnouncement('title', { required: 'Title is required' })}
                 />
-                {announcementErrors.title && <p className="text-red-500 text-xs mt-1">{announcementErrors.title.message}</p>}
+                {announcementErrors.title && <p className="field-error">{announcementErrors.title.message}</p>}
               </div>
               <div className="sm:row-span-2">
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Description</label>
+                <label className="label">Description</label>
                 <textarea
                   rows={4}
-                  placeholder="Announcement details..."
-                  className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAD9B] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all resize-none"
+                  placeholder="Announcement details"
+                  className="field"
                   {...registerAnnouncement('description', { required: 'Description is required' })}
                 />
                 {announcementErrors.description && (
-                  <p className="text-red-500 text-xs mt-1">{announcementErrors.description.message}</p>
+                  <p className="field-error">{announcementErrors.description.message}</p>
                 )}
               </div>
               <div>
                 <button
                   type="submit"
                   disabled={createAnnouncementMutation.isPending}
-                  className="flex items-center gap-2 bg-[#8FB978] hover:bg-[#7FA867] disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all"
+                  className="btn btn-primary"
                 >
                   <FiSpeaker size={15} />
-                  {createAnnouncementMutation.isPending ? 'Posting...' : 'Post announcement'}
+                  {createAnnouncementMutation.isPending ? 'Posting' : 'Post announcement'}
                 </button>
               </div>
             </form>
@@ -267,50 +260,42 @@ const HrMeeting: React.FC = () => {
 
         {/* Announcements Table */}
         {loadingAnnouncements ? (
-          <div className="py-14 flex flex-col items-center gap-2 text-[#9CAD9B] border-t border-[#EEF2ED]">
-            <div className="w-6 h-6 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
-            <p className="text-sm">Loading...</p>
-          </div>
+          <Loading label="Loading" />
         ) : announcements.length === 0 ? (
-          <div className="py-14 flex flex-col items-center gap-2 text-[#9CAD9B] border-t border-[#EEF2ED]">
-            <FiInbox size={24} />
-            <p className="text-sm">No announcements posted yet.</p>
-          </div>
+          <EmptyState icon={<FiInbox size={24} />} title="No announcements posted yet" />
         ) : (
-          <div className="overflow-x-auto border-t border-[#EEF2ED]">
-            <table className="w-full text-sm border-collapse">
+          <div className="overflow-x-auto border-t border-line">
+            <table className="table">
               <thead>
-                <tr className="text-left bg-[#F8FBF5] border-b border-[#E4E9E4]">
-                  <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Title</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Posted By</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Date</th>
-                  <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide text-right">Action</th>
+                <tr>
+                  <th>Title</th>
+                  <th>Posted by</th>
+                  <th>Date</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {announcements.map((a) => (
-                  <tr key={a._id} className="border-b border-[#EEF2ED] last:border-0 hover:bg-[#F3F8EE] transition-colors">
-                    <td className="py-4 px-6 align-top">
-                      <p className="font-semibold text-[#2C3E2F]">{a.title}</p>
-                      <p className="text-xs text-[#6B7D6B] mt-1 max-w-md">{a.description}</p>
+                  <tr key={a._id} className="border-b border-line last:border-0 hover:bg-raised transition-colors">
+                    <td>
+                      <p className="font-medium text-ink">{a.title}</p>
+                      <p className="text-xs text-ink-2 mt-1 max-w-md">{a.description}</p>
                     </td>
-                    <td className="py-4 px-4 align-top">
+                    <td>
                       <div className="flex items-center gap-2.5">
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold ${getAvatarColor(a.createdBy?.name)}`}>
-                          {getInitials(a.createdBy?.name)}
-                        </div>
-                        <span className="text-[#2C3E2F]">{a.createdBy?.name}</span>
+                        <Avatar name={a.createdBy?.name} size="sm" />
+                        <span className="text-ink">{a.createdBy?.name}</span>
                       </div>
                     </td>
-                    <td className="py-4 px-4 align-top text-[#6B7D6B]">{formatDate(a.createdAt)}</td>
-                    <td className="py-4 px-6 align-top text-right">
+                    <td className="text-ink-2">{formatDate(a.createdAt)}</td>
+                    <td className="text-right">
                       <button
                         onClick={() => deleteAnnouncementMutation.mutate(a._id)}
                         disabled={deletingAnnouncementId === a._id}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7D6B] hover:text-red-600 border border-[#E4E9E4] hover:border-red-200 hover:bg-red-50 disabled:opacity-50 px-3 py-1.5 rounded-lg transition-colors"
+                        className="btn btn-sm btn-danger"
                       >
                         <FiTrash2 size={13} />
-                        {deletingAnnouncementId === a._id ? 'Removing...' : 'Remove'}
+                        {deletingAnnouncementId === a._id ? 'Removing' : 'Remove'}
                       </button>
                     </td>
                   </tr>
@@ -322,89 +307,89 @@ const HrMeeting: React.FC = () => {
       </div>
 
       {/* ================= MEETINGS ================= */}
-      <div className="bg-white rounded-2xl border border-[#E4E9E4] shadow-sm overflow-hidden">
+      <div className="card overflow-hidden">
         <button
           onClick={() => setShowMeetingForm((v) => !v)}
-          className="w-full flex items-center justify-between px-6 py-5 hover:bg-[#F3F8EE] transition-colors"
+          className="w-full flex items-center justify-between px-6 py-5 hover:bg-raised transition-colors"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#E8F2D9] flex items-center justify-center text-[#8FB978]">
-              <FiCalendar size={16} />
-            </div>
             <div className="text-left">
-              <h2 className="text-base font-bold text-[#2C3E2F]">Meetings</h2>
-              <p className="text-xs text-[#9CAD9B]">{meetings.length} scheduled</p>
+              <h2 className="text-base font-medium text-ink">Meetings</h2>
+              <p className="text-xs text-ink-3">{meetings.length} scheduled</p>
             </div>
           </div>
-          <FiChevronDown size={18} className={`text-[#9CAD9B] transition-transform ${showMeetingForm ? 'rotate-180' : ''}`} />
+          <span className="flex items-center gap-2 text-[13px] text-ink-2">
+            {showMeetingForm ? 'Close form' : 'Add new'}
+            <FiChevronDown size={16} className={`transition-transform ${showMeetingForm ? 'rotate-180' : ''}`} />
+          </span>
         </button>
 
         {showMeetingForm && (
-          <div className="px-6 pb-6 border-t border-[#EEF2ED] pt-5">
+          <div className="px-6 pb-6 border-t border-line pt-5">
             <form onSubmit={handleSubmitMeeting((data) => createMeetingMutation.mutate(data))} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate>
               <div>
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Title</label>
+                <label className="label">Title</label>
                 <input
                   type="text"
-                  placeholder="e.g. Sprint planning"
-                  className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAD9B] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+                  placeholder="e.g. Weekly safety briefing"
+                  className="field"
                   {...registerMeeting('title', { required: 'Title is required' })}
                 />
-                {meetingErrors.title && <p className="text-red-500 text-xs mt-1">{meetingErrors.title.message}</p>}
+                {meetingErrors.title && <p className="field-error">{meetingErrors.title.message}</p>}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Date</label>
+                  <label className="label">Date</label>
                   <input
                     type="date"
-                    className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+                    className="field"
                     {...registerMeeting('date', { required: 'Date is required' })}
                   />
-                  {meetingErrors.date && <p className="text-red-500 text-xs mt-1">{meetingErrors.date.message}</p>}
+                  {meetingErrors.date && <p className="field-error">{meetingErrors.date.message}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Time</label>
+                  <label className="label">Time</label>
                   <input
                     type="time"
-                    className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+                    className="field"
                     {...registerMeeting('time', { required: 'Time is required' })}
                   />
-                  {meetingErrors.time && <p className="text-red-500 text-xs mt-1">{meetingErrors.time.message}</p>}
+                  {meetingErrors.time && <p className="field-error">{meetingErrors.time.message}</p>}
                 </div>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Description</label>
+                <label className="label">Description</label>
                 <textarea
                   rows={2}
-                  placeholder="Agenda..."
-                  className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAD9B] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all resize-none"
+                  placeholder="Agenda"
+                  className="field"
                   {...registerMeeting('description', { required: 'Description is required' })}
                 />
-                {meetingErrors.description && <p className="text-red-500 text-xs mt-1">{meetingErrors.description.message}</p>}
+                {meetingErrors.description && <p className="field-error">{meetingErrors.description.message}</p>}
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5 flex items-center gap-1.5">
-                  <FiUsers size={13} /> Invite employees
+                <label className="label">
+                  Invite employees
                 </label>
                 <Controller
                   name="employeeId"
                   control={control}
                   rules={{ validate: (v) => v.length > 0 || 'Select at least one employee' }}
                   render={({ field }) => (
-                    <div className="border border-[#E4E9E4] rounded-lg max-h-40 overflow-y-auto p-2 bg-[#F8FBF5]">
+                    <div className="border border-line max-h-40 overflow-y-auto p-2">
                       {employees.length === 0 ? (
-                        <p className="text-xs text-[#9CAD9B] p-2">No employees found.</p>
+                        <p className="text-xs text-ink-3 p-2">No employees found.</p>
                       ) : (
                         employees.map((emp) => {
                           const checked = field.value.includes(emp._id);
                           return (
                             <label
                               key={emp._id}
-                              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer text-sm transition-colors ${
-                                checked ? 'bg-[#E8F2D9]' : 'hover:bg-white'
+                              className={`flex items-center gap-2.5 px-2.5 py-2 cursor-pointer text-sm transition-colors ${
+                                checked ? 'bg-raised' : 'hover:bg-raised'
                               }`}
                             >
                               <input
@@ -414,10 +399,10 @@ const HrMeeting: React.FC = () => {
                                   if (e.target.checked) field.onChange([...field.value, emp._id]);
                                   else field.onChange(field.value.filter((id) => id !== emp._id));
                                 }}
-                                className="w-4 h-4 rounded border-[#DCE3DA] text-[#8FB978] focus:ring-[#8FB978]"
+                                className="size-4 shrink-0"
                               />
-                              <span className="text-[#2C3E2F]">{emp.name}</span>
-                              <span className="text-[#9CAD9B] text-xs">— {emp.department}</span>
+                              <span className="text-ink">{emp.name}</span>
+                              <span className="text-ink-3 text-xs">{emp.department}</span>
                             </label>
                           );
                         })
@@ -425,17 +410,17 @@ const HrMeeting: React.FC = () => {
                     </div>
                   )}
                 />
-                {meetingErrors.employeeId && <p className="text-red-500 text-xs mt-1">{meetingErrors.employeeId.message}</p>}
+                {meetingErrors.employeeId && <p className="field-error">{meetingErrors.employeeId.message}</p>}
               </div>
 
               <div>
                 <button
                   type="submit"
                   disabled={createMeetingMutation.isPending}
-                  className="flex items-center gap-2 bg-[#8FB978] hover:bg-[#7FA867] disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all"
+                  className="btn btn-primary"
                 >
                   <FiCalendar size={15} />
-                  {createMeetingMutation.isPending ? 'Scheduling...' : 'Schedule meeting'}
+                  {createMeetingMutation.isPending ? 'Scheduling' : 'Schedule meeting'}
                 </button>
               </div>
             </form>
@@ -444,85 +429,70 @@ const HrMeeting: React.FC = () => {
 
         {/* Meetings Table */}
         {loadingMeetings ? (
-          <div className="py-14 flex flex-col items-center gap-2 text-[#9CAD9B] border-t border-[#EEF2ED]">
-            <div className="w-6 h-6 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
-            <p className="text-sm">Loading...</p>
-          </div>
+          <Loading label="Loading" />
         ) : sortedMeetings.length === 0 ? (
-          <div className="py-14 flex flex-col items-center gap-2 text-[#9CAD9B] border-t border-[#EEF2ED]">
-            <FiInbox size={24} />
-            <p className="text-sm">No meetings scheduled yet.</p>
-          </div>
+          <EmptyState icon={<FiInbox size={24} />} title="No meetings scheduled yet" />
         ) : (
-          <div className="overflow-x-auto border-t border-[#EEF2ED]">
-            <table className="w-full text-sm border-collapse">
+          <div className="overflow-x-auto border-t border-line">
+            <table className="table">
               <thead>
-                <tr className="text-left bg-[#F8FBF5] border-b border-[#E4E9E4]">
-                  <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Meeting</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Date & Time</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Attendees</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Status</th>
-                  <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide text-right">Action</th>
+                <tr>
+                  <th>Meeting</th>
+                  <th>Date and time</th>
+                  <th>Attendees</th>
+                  <th>Status</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {sortedMeetings.map((m) => {
                   const past = isMeetingPast(m);
                   return (
-                    <tr key={m._id} className="border-b border-[#EEF2ED] last:border-0 hover:bg-[#F3F8EE] transition-colors">
-                      <td className="py-4 px-6 align-top">
-                        <p className="font-semibold text-[#2C3E2F]">{m.title}</p>
-                        <p className="text-xs text-[#6B7D6B] mt-1 max-w-xs line-clamp-1">{m.description}</p>
-                        <p className="text-[11px] text-[#9CAD9B] mt-1">By {m.createdBy?.name}</p>
+                    <tr key={m._id} className="border-b border-line last:border-0 hover:bg-raised transition-colors">
+                      <td>
+                        <p className="font-medium text-ink">{m.title}</p>
+                        <p className="text-xs text-ink-2 mt-1 max-w-xs line-clamp-1">{m.description}</p>
+                        <p className="text-xs text-ink-3 mt-1">By {m.createdBy?.name}</p>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
-                        <p className="font-medium text-[#2C3E2F] flex items-center gap-1.5">
-                          <FiCalendar size={12} className="text-[#9CAD9B]" /> {formatDate(m.date)}
+                      <td>
+                        <p className="font-medium text-ink flex items-center gap-1.5">
+                          <FiCalendar size={12} className="text-ink-3" /> {formatDate(m.date)}
                         </p>
-                        <p className="text-xs text-[#6B7D6B] mt-0.5 flex items-center gap-1.5">
-                          <FiClock size={12} className="text-[#9CAD9B]" /> {formatTime12h(m.time)}
+                        <p className="text-xs text-ink-2 mt-0.5 flex items-center gap-1.5">
+                          <FiClock size={12} className="text-ink-3" /> {formatTime12h(m.time)}
                         </p>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
-                        <div className="flex items-center -space-x-2">
+                      <td>
+                        <div className="flex items-center -space-x-1">
                           {m.employeeId?.slice(0, 4).map((emp) => (
-                            <div
-                              key={emp._id}
-                              title={`${emp.name} — ${emp.department}`}
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold border-2 border-white ${getAvatarColor(emp.name)}`}
-                            >
-                              {getInitials(emp.name)}
-                            </div>
+                            <span key={emp._id} title={`${emp.name}, ${emp.department}`} className="ring-2 ring-card">
+                              <Avatar name={emp.name} size="sm" />
+                            </span>
                           ))}
                           {m.employeeId?.length > 4 && (
-                            <div className="w-7 h-7 rounded-full flex items-center justify-center bg-[#E4E9E4] text-[#6B7D6B] text-[10px] font-bold border-2 border-white">
+                            <div className="flex size-7 items-center justify-center bg-raised font-mono text-[11px] text-ink-2 ring-2 ring-card">
                               +{m.employeeId.length - 4}
                             </div>
                           )}
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                            past ? 'bg-[#F3F8EE] text-[#6B7D6B]' : 'bg-[#E8F2D9] text-[#2C3E2F]'
-                          }`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${past ? 'bg-[#9CAD9B]' : 'bg-[#8FB978]'}`} />
+                      <td>
+                        <span className={`badge ${past ? '' : 'bg-accent-soft text-accent-ink'}`}>
                           {past ? 'Completed' : 'Upcoming'}
                         </span>
                       </td>
 
-                      <td className="py-4 px-6 align-top text-right">
+                      <td className="text-right">
                         <button
                           onClick={() => deleteMeetingMutation.mutate(m._id)}
                           disabled={deletingMeetingId === m._id}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7D6B] hover:text-red-600 border border-[#E4E9E4] hover:border-red-200 hover:bg-red-50 disabled:opacity-50 px-3 py-1.5 rounded-lg transition-colors"
+                          className="btn btn-sm btn-danger"
                         >
                           <FiTrash2 size={13} />
-                          {deletingMeetingId === m._id ? 'Removing...' : 'Cancel'}
+                          {deletingMeetingId === m._id ? 'Removing' : 'Cancel'}
                         </button>
                       </td>
                     </tr>

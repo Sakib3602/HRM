@@ -10,8 +10,8 @@ const HrPrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
  
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#101826]">
-        <div className="w-10 h-10 border-4 border-[#E7A33E] border-t-transparent rounded-full animate-spin" />
+      <div className="flex min-h-dvh items-center justify-center bg-page">
+        <span className="spinner" />
       </div>
     );
   }

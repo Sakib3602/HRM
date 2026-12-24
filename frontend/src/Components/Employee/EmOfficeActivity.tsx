@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BarChart,
   Bar,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -14,16 +15,14 @@ import {
   FiPlus,
   FiTrash2,
   FiDownload,
-  FiTrendingUp,
-  FiCalendar,
-  FiAward,
-  FiChevronLeft,
+        FiChevronLeft,
   FiChevronRight,
 } from 'react-icons/fi';
+import { EmptyState, Loading } from '../../Common/ui';
+import { axisTick, gridStroke, tooltipItemStyle, tooltipStyle } from '../../Common/chart';
 import useAxiosEmployee from '../../URI/useAxiosEmployee';
 import { useAlert } from '../../Common/Alert/useAlert';
 import Alert from '../../Common/Alert/Alert';
-import ddImage from '../../assets/dd.png';
 
 const ACTIVITY_TYPES = ['Meetings', 'Calls', 'Emails Sent', 'Site Visits', 'Deliveries', 'Follow-ups'] as const;
 
@@ -167,63 +166,50 @@ const EmOfficeActivity: React.FC = () => {
   const chartData = summary?.byType ?? [];
 
   return (
-    <div className="poppins-regular space-y-6">
+    <div className="space-y-6">
       {alert && (
         <Alert type={alert.type} title={alert.title} message={alert.message} duration={alert.duration} onClose={hideAlert} />
       )}
 
       <div>
-        <h1 className="text-2xl font-bold text-[#18554E]">Office Activity</h1>
-        <p className="text-sm text-slate-500 mt-1">Log and track your daily office activities.</p>
+        <h1 className="page-title">Office activity</h1>
+        <p className="mt-1 text-ink-2">Log and track your daily office activities</p>
       </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-[#64D2B5] mb-2">
-            <FiCalendar size={18} />
-            <span className="text-xs font-bold uppercase tracking-wide text-[#18554E]">Today</span>
-          </div>
-          <p className="text-3xl font-bold text-[#18554E]">{summary?.todayTotal ?? 0}</p>
-          <p className="text-xs font-medium text-slate-400 mt-1">activities logged</p>
+      <dl className="grid gap-4 sm:grid-cols-[1fr_1fr_2fr]">
+        <div className="card p-5">
+          <dt className="text-ink-2">Today</dt>
+          <dd className="mt-2 text-3xl font-medium text-ink">{summary?.todayTotal ?? 0}</dd>
         </div>
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-[#64D2B5] mb-2">
-            <FiTrendingUp size={18} />
-            <span className="text-xs font-bold uppercase tracking-wide text-[#18554E]">Last 7 days</span>
-          </div>
-          <p className="text-3xl font-bold text-[#18554E]">{summary?.weekTotal ?? 0}</p>
-          <p className="text-xs font-medium text-slate-400 mt-1">activities logged</p>
+        <div className="card p-5">
+          <dt className="text-ink-2">Last 7 days</dt>
+          <dd className="mt-2 text-3xl font-medium text-ink">{summary?.weekTotal ?? 0}</dd>
         </div>
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-[#64D2B5] mb-2">
-            <FiAward size={18} />
-            <span className="text-xs font-bold uppercase tracking-wide text-[#18554E]">Top activity</span>
-          </div>
-          <p className="text-3xl font-bold text-[#18554E] truncate">{summary?.topActivity ?? '—'}</p>
-          <p className="text-xs font-medium text-slate-400 mt-1">most frequent overall</p>
+        <div className="card p-5">
+          <dt className="text-ink-2">Logged most often</dt>
+          <dd className="mt-2 truncate text-3xl text-ink">{summary?.topActivity ?? 'Nothing yet'}</dd>
         </div>
-      </div>
+      </dl>
 
       {/* Log form */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-[#18554E] mb-5">Log today's activity</h2>
+      <div className="card p-6">
+        <h2 className="text-base font-medium text-ink mb-5">Log today's activity</h2>
         <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end" noValidate>
           <div>
-            <label className="block text-sm font-bold text-[#18554E] mb-2">Date</label>
+            <label className="label">Date</label>
             <input
               type="date"
               max={todayISO()}
-              className="w-full px-4 py-3 bg-[#F4F7F6] border-none rounded-xl text-sm text-[#18554E] focus:outline-none focus:ring-2 focus:ring-[#64D2B5] focus:bg-white transition-all shadow-inner"
+              className="field"
               {...register('date', { required: 'Date is required' })}
             />
-            {errors.date && <p className="text-rose-500 text-xs mt-1.5 font-medium">{errors.date.message}</p>}
+            {errors.date && <p className="field-error">{errors.date.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-[#18554E] mb-2">Activity</label>
+            <label className="label">Activity</label>
             <select
-              className="w-full px-4 py-3 bg-[#F4F7F6] border-none rounded-xl text-sm text-[#18554E] focus:outline-none focus:ring-2 focus:ring-[#64D2B5] focus:bg-white transition-all shadow-inner"
+              className="field"
               {...register('activityType', { required: true })}
             >
               {ACTIVITY_TYPES.map((type) => (
@@ -235,34 +221,34 @@ const EmOfficeActivity: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-[#18554E] mb-2">Count</label>
+            <label className="label">Count</label>
             <input
               type="number"
               min={1}
               placeholder="Count"
-              className="w-full px-4 py-3 bg-[#F4F7F6] border-none rounded-xl text-sm text-[#18554E] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#64D2B5] focus:bg-white transition-all shadow-inner"
+              className="field"
               {...register('count', { required: 'Required', min: { value: 1, message: 'Must be at least 1' } })}
             />
-            {errors.count && <p className="text-rose-500 text-xs mt-1.5 font-medium">{errors.count.message}</p>}
+            {errors.count && <p className="field-error">{errors.count.message}</p>}
           </div>
 
           <div>
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="w-full flex items-center justify-center gap-2 bg-[#64D2B5] hover:bg-[#52C0A4] disabled:opacity-60 text-[#113C37] text-sm font-bold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all"
+              className="btn btn-primary w-full"
             >
               <FiPlus size={16} />
-              {createMutation.isPending ? 'Adding...' : 'Add Activity'}
+              {createMutation.isPending ? 'Adding' : 'Add activity'}
             </button>
           </div>
 
-          <div className="sm:col-span-4 mt-2">
-            <label className="block text-sm font-bold text-[#18554E] mb-2">Note (optional)</label>
+          <div className="sm:col-span-4">
+            <label className="label">Note (optional)</label>
             <input
               type="text"
-              placeholder="e.g. Client meeting for Q3 review"
-              className="w-full px-4 py-3 bg-[#F4F7F6] border-none rounded-xl text-sm text-[#18554E] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#64D2B5] focus:bg-white transition-all shadow-inner"
+              placeholder="e.g. Site visit with Square Hospital"
+              className="field"
               {...register('note')}
             />
           </div>
@@ -270,9 +256,9 @@ const EmOfficeActivity: React.FC = () => {
       </div>
 
       {/* Table with filters */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-6 py-5 border-b border-slate-100">
-          <h2 className="text-lg font-bold text-[#18554E]">Your logged activity</h2>
+      <div className="card overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-6 py-4 border-b border-line">
+          <h2 className="text-base font-medium text-ink">Your logged activity</h2>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <select
@@ -281,7 +267,7 @@ const EmOfficeActivity: React.FC = () => {
                 setRangeFilter(e.target.value as any);
                 setPage(1);
               }}
-              className="px-3.5 py-2 bg-[#F4F7F6] border border-transparent rounded-lg text-xs font-bold text-[#18554E] focus:outline-none focus:ring-2 focus:ring-[#64D2B5] transition-all"
+              className="field sm:w-40"
             >
               <option value="all">All time</option>
               <option value="week">Last 7 days</option>
@@ -294,7 +280,7 @@ const EmOfficeActivity: React.FC = () => {
                 setTypeFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3.5 py-2 bg-[#F4F7F6] border border-transparent rounded-lg text-xs font-bold text-[#18554E] focus:outline-none focus:ring-2 focus:ring-[#64D2B5] transition-all"
+              className="field sm:w-40"
             >
               <option value="all">All activities</option>
               {ACTIVITY_TYPES.map((type) => (
@@ -306,7 +292,7 @@ const EmOfficeActivity: React.FC = () => {
 
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 text-xs font-bold text-[#18554E] bg-[#E8F3F1] border border-[#D1E8E4] hover:bg-[#D1E8E4] px-4 py-2 rounded-lg transition-all"
+              className="btn btn-secondary"
             >
               <FiDownload size={13} /> Export CSV
             </button>
@@ -314,50 +300,41 @@ const EmOfficeActivity: React.FC = () => {
         </div>
 
         {isLoading ? (
-          <div className="py-20 flex flex-col items-center gap-3 text-slate-500">
-            <div className="w-8 h-8 border-4 border-[#F4F7F6] border-t-[#64D2B5] rounded-full animate-spin" />
-            <p className="text-sm font-medium text-[#18554E]">Loading activity...</p>
-          </div>
+          <Loading label="Loading activity" />
         ) : activities.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-5 py-16">
-            <img src={ddImage} alt="No activity" className="w-56 h-56 object-contain opacity-90" />
-            <div className="text-center">
-              <p className="text-[#18554E] font-bold text-base">You haven't logged any activity yet</p>
-              <p className="text-slate-500 text-sm mt-1">Use the form above to log your first entry.</p>
-            </div>
-          </div>
+          <EmptyState title="You haven't logged any activity yet" hint="Use the form above to log your first entry" />
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
+              <table className="table">
                 <thead>
-                  <tr className="text-left bg-[#F4F7F6] border-b border-slate-100">
-                    <th className="py-4 px-6 font-bold text-[#18554E] text-xs uppercase tracking-wider">Date</th>
-                    <th className="py-4 px-4 font-bold text-[#18554E] text-xs uppercase tracking-wider">Activity</th>
-                    <th className="py-4 px-4 font-bold text-[#18554E] text-xs uppercase tracking-wider">Count</th>
-                    <th className="py-4 px-4 font-bold text-[#18554E] text-xs uppercase tracking-wider">Note</th>
-                    <th className="py-4 px-6 font-bold text-[#18554E] text-xs uppercase tracking-wider text-right">Action</th>
+                  <tr>
+                    <th>Date</th>
+                    <th>Activity</th>
+                    <th>Count</th>
+                    <th>Note</th>
+                    <th className="text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-line">
                   {activities.map((a) => (
-                    <tr key={a._id} className="hover:bg-[#F9FBFB] transition-colors">
-                      <td className="py-4 px-6 text-[#18554E] font-medium">{formatDate(a.date)}</td>
-                      <td className="py-4 px-4">
-                        <span className="inline-block px-3 py-1 rounded-md text-xs font-bold bg-[#E8F3F1] text-[#18554E] border border-[#D1E8E4]">
+                    <tr key={a._id} className="hover:bg-raised transition-colors">
+                      <td className="text-ink font-medium">{formatDate(a.date)}</td>
+                      <td>
+                        <span className="badge">
                           {a.activityType}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-[#18554E] font-bold">{a.count}</td>
-                      <td className="py-4 px-4 text-slate-500 max-w-xs truncate">{a.note || '—'}</td>
-                      <td className="py-4 px-6 text-right">
+                      <td className="text-ink font-medium">{a.count}</td>
+                      <td className="text-ink-2 max-w-xs truncate">{a.note || '—'}</td>
+                      <td className="text-right">
                         <button
                           onClick={() => deleteMutation.mutate(a._id)}
                           disabled={deletingId === a._id}
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-rose-600 border border-transparent hover:border-rose-200 hover:bg-rose-50 disabled:opacity-50 px-3 py-2 rounded-lg transition-all"
+                          className="btn btn-sm btn-danger"
                         >
                           <FiTrash2 size={13} />
-                          {deletingId === a._id ? 'Removing...' : 'Remove'}
+                          {deletingId === a._id ? 'Removing' : 'Remove'}
                         </button>
                       </td>
                     </tr>
@@ -367,23 +344,23 @@ const EmOfficeActivity: React.FC = () => {
             </div>
 
             {/* Pagination */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-white">
-              <p className="text-xs font-medium text-slate-500">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-line bg-card">
+              <p className="text-xs font-medium text-ink-2">
                 Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
-                {isFetching && <span className="ml-2 text-[#64D2B5] animate-pulse">updating...</span>}
+                {isFetching && <span className="ml-2 text-ink-3">Updating</span>}
               </p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   disabled={pagination.page <= 1}
-                  className="flex items-center gap-1 text-xs font-bold text-[#18554E] bg-[#F4F7F6] hover:bg-[#E8F3F1] disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 rounded-lg transition-all"
+                  className="btn btn-sm btn-secondary"
                 >
                   <FiChevronLeft size={14} /> Prev
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(p + 1, pagination.totalPages))}
                   disabled={pagination.page >= pagination.totalPages}
-                  className="flex items-center gap-1 text-xs font-bold text-[#18554E] bg-[#F4F7F6] hover:bg-[#E8F3F1] disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 rounded-lg transition-all"
+                  className="flex items-center gap-1 text-xs font-medium text-ink bg-raised hover:bg-raised disabled:opacity-40 disabled:cursor-not-allowed px-3.5 py-2 transition-colors"
                 >
                   Next <FiChevronRight size={14} />
                 </button>
@@ -394,21 +371,26 @@ const EmOfficeActivity: React.FC = () => {
       </div>
 
       {/* Bar chart — totals by type */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-[#18554E] mb-6">Your activity totals</h2>
+      <div className="card p-6">
+        <h2 className="text-base font-medium text-ink mb-6">Your activity totals</h2>
         {chartData.length === 0 ? (
-          <div className="py-12 text-center text-sm font-medium text-slate-400">No data to chart yet.</div>
+          <EmptyState title="Nothing to chart yet" />
         ) : (
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F4F7F6" vertical={false} />
-              <XAxis dataKey="activityType" tick={{ fontSize: 12, fill: '#64748b', fontWeight: 600 }} axisLine={false} tickLine={false} dy={10} />
-              <YAxis tick={{ fontSize: 12, fill: '#64748b', fontWeight: 600 }} allowDecimals={false} axisLine={false} tickLine={false} />
+              <CartesianGrid stroke={gridStroke} vertical={false} />
+              <XAxis dataKey="activityType" tick={axisTick} axisLine={false} tickLine={false} dy={10} />
+              <YAxis tick={axisTick} allowDecimals={false} axisLine={false} tickLine={false} />
               <Tooltip
-                contentStyle={{ borderRadius: '12px', border: '1px solid #D1E8E4', fontSize: '13px', fontWeight: 600, color: '#18554E', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                cursor={{ fill: '#F4F7F6' }}
+                contentStyle={tooltipStyle}
+                itemStyle={tooltipItemStyle}
+                cursor={{ fill: 'var(--raised)' }}
               />
-              <Bar dataKey="total" fill="#64D2B5" radius={[6, 6, 0, 0]} maxBarSize={50} />
+              <Bar dataKey="total" fill="var(--ink-3)" maxBarSize={24}>
+                {chartData.map((d, i) => (
+                  <Cell key={d.activityType} fill={i === 0 ? 'var(--chart-1)' : 'var(--chart-2)'} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         )}

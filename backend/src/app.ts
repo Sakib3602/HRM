@@ -15,6 +15,8 @@ import Incidentreportroutes from "./routes/Incidentreportroutes";
 import OfficeActivityRoutes from "./routes/OfficeActivityRoutes";
 import Employeerecordsroutes from "./routes/Employeerecordsroutes";
 import ChatRoutes from "./routes/ChatRoutes";
+import FaceRoutes from "./routes/FaceRoutes";
+import AttendanceRoutes from "./routes/AttendanceRoutes";
 
 
 
@@ -58,6 +60,8 @@ app.use("/api/office-activity", OfficeActivityRoutes);
 app.use("/api/employee-records", Employeerecordsroutes);
 
 app.use("/api/chats", ChatRoutes);
+app.use("/api/face", FaceRoutes);
+app.use("/api/attendance", AttendanceRoutes);
 
 
 app.use(notFound);

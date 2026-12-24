@@ -1,17 +1,24 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  BarChart,
   Bar,
-  LineChart,
-  Line,
+  BarChart,
+  Treemap,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { FiUsers, FiTrendingUp, FiInbox } from 'react-icons/fi';
+import { FiInbox } from 'react-icons/fi';
+import { Avatar, EmptyState, Loading } from '../../Common/ui';
+import {
+  axisTick,
+  gridStroke,
+  lastDays,
+  tooltipItemStyle,
+  tooltipStyle,
+} from '../../Common/chart';
 import useAxiosHr from '../../URI/useAxiosHr';
 
 type RangeFilter = 'today' | 'week' | 'month';
@@ -35,13 +42,36 @@ interface EmployeeDetail {
   byDate: { date: string; total: number }[];
 }
 
-const avatarPalette = ['bg-[#8FB978]', 'bg-[#6FA05C]', 'bg-[#5C8A4B]', 'bg-[#A9C98F]', 'bg-[#7CA666]', 'bg-[#4F7A3D]'];
-const getAvatarColor = (name: string) => avatarPalette[(name?.charCodeAt(0) ?? 0) % avatarPalette.length];
-const getInitials = (name: string) =>
-  name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
-
 const formatChartDate = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+// The API leaves out days without activity, so add them back as zero
+const fillDays = (byDate: EmployeeDetail['byDate'], range: RangeFilter) => {
+  if (range === 'today') return byDate;
+  const totals = new Map(byDate.map((d) => [d.date, d.total]));
+  return lastDays(range === 'week' ? 8 : 31).map((d) => {
+    const date = d.toISOString().slice(0, 10);
+    return { date, total: totals.get(date) ?? 0 };
+  });
+};
+
+const TypeTile = ({ x = 0, y = 0, width = 0, height = 0, name = '', value = 0, depth = 1 }: Partial<Record<'x' | 'y' | 'width' | 'height' | 'value' | 'depth', number>> & { name?: string }) => {
+  if (depth !== 1) return null;
+  const fits = width > name.length * 7.5 + 20 && height > 52;
+  return (
+    <g>
+      <rect x={x + 1} y={y + 1} width={Math.max(width - 2, 0)} height={Math.max(height - 2, 0)} fill="var(--chart-1)" />
+      {fits && (
+        <text x={x + 12} y={y + 24} fontSize={13} fill="var(--on-accent)">
+          {name}
+          <tspan x={x + 12} dy={20} fontSize={16} fontWeight={500}>
+            {value}
+          </tspan>
+        </text>
+      )}
+    </g>
+  );
+};
 
 const HrOfficeActivity: React.FC = () => {
   const axiosHr = useAxiosHr();
@@ -77,57 +107,46 @@ const HrOfficeActivity: React.FC = () => {
   const rangeLabel = { today: 'Today', week: 'Last 7 days', month: 'Last 30 days' }[range];
 
   return (
-    <div className="mt-5 poppins-regular space-y-5">
+    <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#2C3E2F]">Office Activity</h1>
-          <p className="text-sm text-[#6B7D6B] mt-1">Track team activity across all employees.</p>
+          <h1 className="page-title">Office activity</h1>
+          <p className="mt-1 text-ink-2">Track team activity across all employees</p>
         </div>
 
         {/* Range toggle */}
-        <div className="flex bg-white border border-[#E4E9E4] rounded-lg p-1">
+        <div className="flex bg-card border border-line p-1">
           {(['today', 'week', 'month'] as const).map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                range === r ? 'bg-[#8FB978] text-white' : 'text-[#6B7D6B] hover:bg-[#F2F8EC]'
-              }`}
+              className={`h-8 px-3 text-[13px] transition-colors ${range === r ? 'bg-raised font-medium text-ink' : 'text-ink-2 hover:text-ink'}`}
             >
-              {r === 'today' ? 'Today' : r === 'week' ? '7 Days' : '30 Days'}
+              {r === 'today' ? 'Today' : r === 'week' ? '7 days' : '30 days'}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Company total */}
-      <div className="bg-white rounded-2xl border border-[#E4E9E4] p-5 shadow-sm">
-        <div className="flex items-center gap-2 text-[#4F7A3D] mb-1">
-          <FiTrendingUp size={16} />
-          <span className="text-xs font-semibold uppercase tracking-wide">Company total — {rangeLabel}</span>
-        </div>
-        <p className="text-3xl font-bold text-[#2C3E2F]">{data?.companyTotal ?? 0}</p>
-        <p className="text-xs text-[#9CAA9C] mt-0.5">{employees.length} employees logged activity</p>
+      <div>
+        <p className="text-ink-2">Company total, {rangeLabel.toLowerCase()}</p>
+        <p className="mt-1 text-3xl font-medium text-ink">{data?.companyTotal ?? 0}</p>
+        <p className="mt-1 text-[13px] text-ink-3">
+          {employees.length} {employees.length === 1 ? 'employee' : 'employees'} logged activity
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] items-start gap-5">
         {/* ---------- Left: Employee list, sorted by total ---------- */}
-        <div className="bg-white rounded-2xl border border-[#E4E9E4] shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E4E9E4] flex items-center gap-2">
-            <FiUsers size={16} className="text-[#4F7A3D]" />
-            <h2 className="text-sm font-bold text-[#2C3E2F]">Employees, sorted by activity</h2>
+        <div className="card overflow-hidden">
+          <div className="px-5 py-4 border-b border-line flex items-center gap-2">
+            <h2 className="text-base font-medium text-ink">Most active first</h2>
           </div>
 
           {isLoading ? (
-            <div className="py-14 flex flex-col items-center gap-2 text-[#9CAA9C]">
-              <div className="w-6 h-6 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
-              <p className="text-sm">Loading...</p>
-            </div>
+            <Loading label="Loading" />
           ) : employees.length === 0 ? (
-            <div className="py-14 flex flex-col items-center gap-2 text-[#9CAA9C]">
-              <FiInbox size={26} />
-              <p className="text-sm">No activity logged for this period.</p>
-            </div>
+            <EmptyState icon={<FiInbox size={24} />} title="No activity logged for this period" />
           ) : (
             <div className="max-h-130 overflow-y-auto">
               {employees.map((emp, idx) => {
@@ -138,23 +157,21 @@ const HrOfficeActivity: React.FC = () => {
                   <button
                     key={emp.employeeId}
                     onClick={() => setSelectedEmployeeId(emp.employeeId)}
-                    className={`w-full text-left px-5 py-3.5 border-b border-[#E4E9E4] last:border-0 transition-colors ${
-                      isActive ? 'bg-[#E8F2D9]' : 'hover:bg-[#F2F8EC]'
+                    className={`w-full text-left px-5 py-3.5 border-b border-line last:border-0 transition-colors ${
+                      isActive ? 'bg-raised' : 'hover:bg-raised'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-bold text-[#9CAA9C] w-4 shrink-0">{idx + 1}</span>
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0 ${getAvatarColor(emp.name)}`}>
-                        {getInitials(emp.name)}
-                      </div>
+                      <span className="w-4 shrink-0 font-mono text-xs text-ink-3">{idx + 1}</span>
+                      <Avatar name={emp.name} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-[#2C3E2F] truncate">{emp.name}</p>
-                        <p className="text-xs text-[#9CAA9C] truncate">{emp.department}</p>
+                        <p className="text-sm font-medium text-ink truncate">{emp.name}</p>
+                        <p className="text-xs text-ink-3 truncate">{emp.department}</p>
                       </div>
-                      <span className="text-sm font-bold text-[#4F7A3D] shrink-0">{emp.total}</span>
+                      <span className="shrink-0 font-mono text-ink tabular-nums">{emp.total}</span>
                     </div>
-                    <div className="mt-2 h-1.5 bg-[#F2F8EC] rounded-full overflow-hidden ml-7">
-                      <div className="h-full bg-[#8FB978] rounded-full transition-all" style={{ width: `${barWidth}%` }} />
+                    <div className="mt-2 ml-7 h-1 overflow-hidden bg-line">
+                      <div className={`h-full ${isActive ? 'bg-chart-1' : 'bg-chart-2'}`} style={{ width: `${barWidth}%` }} />
                     </div>
                   </button>
                 );
@@ -164,68 +181,69 @@ const HrOfficeActivity: React.FC = () => {
         </div>
 
         {/* ---------- Right: Selected employee's graph ---------- */}
-        <div className="bg-white rounded-2xl border border-[#E4E9E4] shadow-sm p-6">
+        <div className="card p-6">
           {!activeEmployee ? (
-            <div className="py-20 flex flex-col items-center gap-2 text-[#9CAA9C]">
-              <FiInbox size={26} />
-              <p className="text-sm">Select an employee to see their activity graph.</p>
-            </div>
+            <EmptyState icon={<FiInbox size={24} />} title="Select an employee to see their activity graph" />
           ) : (
             <>
               <div className="flex items-center gap-3 mb-5">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0 ${getAvatarColor(activeEmployee.name)}`}>
-                  {getInitials(activeEmployee.name)}
-                </div>
+                <Avatar name={activeEmployee.name} />
                 <div>
-                  <p className="font-bold text-[#2C3E2F]">{activeEmployee.name}</p>
-                  <p className="text-xs text-[#9CAA9C]">{activeEmployee.department} · {rangeLabel}</p>
+                  <p className="font-medium text-ink">{activeEmployee.name}</p>
+                  <p className="text-xs text-ink-3">{activeEmployee.department} · {rangeLabel}</p>
                 </div>
-                <span className="ml-auto text-2xl font-bold text-[#4F7A3D]">{activeEmployee.total}</span>
+                <span className="ml-auto text-2xl font-medium text-ink">{activeEmployee.total}</span>
               </div>
 
               {detailLoading ? (
-                <div className="py-16 flex flex-col items-center gap-2 text-[#9CAA9C]">
-                  <div className="w-6 h-6 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
-                  <p className="text-sm">Loading graph...</p>
-                </div>
+                <Loading label="Loading graph" />
               ) : (
                 <div className="space-y-6">
                   {/* Trend over time */}
                   <div>
-                    <p className="text-xs font-semibold text-[#6B7D6B] uppercase tracking-wide mb-2">Activity trend</p>
+                    <p className="text-xs font-medium text-ink-2 mb-2">Activity trend</p>
                     {detail?.byDate.length === 0 ? (
-                      <p className="text-sm text-[#9CAA9C] py-6 text-center">No data for this period.</p>
+                      <p className="text-sm text-ink-3 py-6 text-center">No data for this period.</p>
                     ) : (
-                      <ResponsiveContainer width="100%" height={200}>
-                        <LineChart data={detail?.byDate}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E4E9E4" />
-                          <XAxis dataKey="date" tickFormatter={formatChartDate} tick={{ fontSize: 11, fill: '#6B7D6B' }} />
-                          <YAxis tick={{ fontSize: 11, fill: '#6B7D6B' }} allowDecimals={false} />
+                      <ResponsiveContainer width="100%" height={280}>
+                        <BarChart data={fillDays(detail?.byDate ?? [], range)} margin={{ top: 8, right: 24, bottom: 0, left: -24 }}>
+                          <CartesianGrid stroke={gridStroke} vertical={false} />
+                          <XAxis dataKey="date" tickFormatter={formatChartDate} tick={axisTick} axisLine={false} tickLine={false} />
+                          <YAxis tick={axisTick} axisLine={false} tickLine={false} allowDecimals={false} />
                           <Tooltip
                             labelFormatter={(v) => formatChartDate(v as string)}
-                            contentStyle={{ borderRadius: 8, border: '1px solid #DDEAC5', fontSize: 13 }}
+                            contentStyle={tooltipStyle}
+                            itemStyle={tooltipItemStyle}
+                            cursor={{ fill: 'var(--raised)' }}
                           />
-                          <Line type="monotone" dataKey="total" stroke="#8FB978" strokeWidth={2.5} dot={{ r: 3, fill: '#4F7A3D' }} />
-                        </LineChart>
+                          <Bar name="Logged" dataKey="total" fill="var(--chart-1)" maxBarSize={24} isAnimationActive={false} />
+                        </BarChart>
                       </ResponsiveContainer>
                     )}
                   </div>
 
                   {/* Breakdown by activity type */}
                   <div>
-                    <p className="text-xs font-semibold text-[#6B7D6B] uppercase tracking-wide mb-2">By activity type</p>
+                    <p className="text-xs font-medium text-ink-2 mb-2">By activity type</p>
                     {detail?.byType.length === 0 ? (
-                      <p className="text-sm text-[#9CAA9C] py-6 text-center">No data for this period.</p>
+                      <p className="text-sm text-ink-3 py-6 text-center">No data for this period.</p>
                     ) : (
-                      <ResponsiveContainer width="100%" height={220}>
-                        <BarChart data={detail?.byType}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E4E9E4" />
-                          <XAxis dataKey="activityType" tick={{ fontSize: 11, fill: '#6B7D6B' }} />
-                          <YAxis tick={{ fontSize: 11, fill: '#6B7D6B' }} allowDecimals={false} />
-                          <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #DDEAC5', fontSize: 13 }} cursor={{ fill: '#F2F8EC' }} />
-                          <Bar dataKey="total" fill="#8FB978" radius={[6, 6, 0, 0]} />
-                        </BarChart>
+                      <>
+                      <ResponsiveContainer width="100%" height={260}>
+                        <Treemap
+                          data={detail?.byType.map((t) => ({ name: t.activityType, value: t.total }))}
+                          dataKey="value"
+                          nameKey="name"
+                          content={<TypeTile />}
+                          isAnimationActive={false}
+                        >
+                          <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} />
+                        </Treemap>
                       </ResponsiveContainer>
+                      <p className="mt-3 text-[13px] text-ink-2">
+                        {detail?.byType.map((t) => `${t.activityType} ${t.total}`).join(' · ')}
+                      </p>
+                      </>
                     )}
                   </div>
                 </div>

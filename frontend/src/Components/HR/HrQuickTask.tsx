@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AxiosError } from 'axios';
 import {
   FiClipboard,
   FiTrash2,
@@ -10,6 +11,7 @@ import {
   FiAlertTriangle,
   FiInbox,
 } from 'react-icons/fi';
+import { Avatar, EmptyState, Loading } from '../../Common/ui';
 import useAxiosHr from '../../URI/useAxiosHr';
 import { useAlert } from '../../Common/Alert/useAlert';
 import Alert from '../../Common/Alert/Alert';
@@ -47,10 +49,10 @@ const statusConfig: Record<
   EffectiveStatus,
   { label: string; bg: string; text: string; dot: string; icon: React.ReactNode }
 > = {
-  pending: { label: 'Pending', bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500', icon: <FiClock size={12} /> },
-  'in-progress': { label: 'In Progress', bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500', icon: <FiLoader size={12} /> },
-  completed: { label: 'Completed', bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500', icon: <FiCheckCircle size={12} /> },
-  overdue: { label: 'Overdue', bg: 'bg-rose-100', text: 'text-rose-700', dot: 'bg-rose-600', icon: <FiAlertTriangle size={12} /> },
+  pending: { label: 'Pending', bg: 'bg-raised', text: 'text-ink-2', dot: 'bg-ink-3', icon: <FiClock size={12} /> },
+  'in-progress': { label: 'In progress', bg: 'bg-info-soft', text: 'text-info', dot: 'bg-info', icon: <FiLoader size={12} /> },
+  completed: { label: 'Completed', bg: 'bg-ok-soft', text: 'text-ok', dot: 'bg-ok', icon: <FiCheckCircle size={12} /> },
+  overdue: { label: 'Overdue', bg: 'bg-bad-soft', text: 'text-bad', dot: 'bg-bad', icon: <FiAlertTriangle size={12} /> },
 };
 
 const isTaskOverdue = (task: Task): boolean => {
@@ -59,20 +61,6 @@ const isTaskOverdue = (task: Task): boolean => {
 };
 
 const getEffectiveStatus = (task: Task): EffectiveStatus => (isTaskOverdue(task) ? 'overdue' : task.status);
-
-const getInitials = (name?: string) =>
-  name
-    ?.split(' ')
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() ?? '?';
-
-const avatarPalette = ['bg-[#8FB978]', 'bg-[#7FA867]', 'bg-[#DDEAC5]', 'bg-[#6B7D6B]', 'bg-[#D7C58A]', 'bg-[#A8B88B]'];
-const getAvatarColor = (name?: string) => {
-  const idx = (name?.charCodeAt(0) ?? 0) % avatarPalette.length;
-  return avatarPalette[idx];
-};
 
 const formatDueDate = (dateStr: string) => {
   const due = new Date(dateStr);
@@ -134,7 +122,7 @@ const HrQuickTask: React.FC = () => {
       reset();
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
-    onError: (err: any) => {
+    onError: (err: AxiosError<{ message?: string }>) => {
       showAlert({
         type: 'error',
         title: 'Failed to assign',
@@ -197,7 +185,7 @@ const HrQuickTask: React.FC = () => {
   const overdueCount = tasks.filter(isTaskOverdue).length;
 
   return (
-    <div className="pt-5 poppins-regular space-y-6">
+    <div className="space-y-6">
       {alert && (
         <Alert type={alert.type} title={alert.title} message={alert.message} duration={alert.duration} onClose={hideAlert} />
       )}
@@ -205,92 +193,89 @@ const HrQuickTask: React.FC = () => {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-800">Quick Task</h1>
-          <p className="text-sm text-[#6B7D6B] mt-1">Assign tasks to your team and track their progress.</p>
+          <h1 className="page-title">Quick task</h1>
+          <p className="mt-1 text-ink-2">Assign tasks to your team and track their progress</p>
         </div>
       </div>
 
       {/* Assign Task Form */}
-      <div className="bg-white rounded-2xl border border-[#E4E9E4] p-6 shadow-sm">
-        <div className="flex items-center gap-2.5 mb-5">
-          <div className="w-8 h-8 rounded-lg bg-[#E8F2D9] flex items-center justify-center text-[#8FB978]">
-            <FiClipboard size={16} />
-          </div>
-          <h2 className="text-base font-bold text-[#2C3E2F]">Assign a new task</h2>
+      <div className="card p-6">
+        <div className="flex items-center mb-5">
+          <h2 className="text-base font-medium text-ink">Assign a new task</h2>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Task title</label>
+            <label className="label">Task title</label>
             <input
               type="text"
-              placeholder="e.g. Prepare Q3 attendance report"
-              className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAD9B] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+              placeholder="e.g. Service AC units at Banani site"
+              className="field"
               {...register('title', { required: 'Title is required' })}
             />
-            {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title.message}</p>}
+            {errors.title && <p className="field-error">{errors.title.message}</p>}
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Description</label>
+            <label className="label">Description</label>
             <textarea
               rows={3}
-              placeholder="Task details..."
-              className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] placeholder-[#9CAD9B] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all resize-none"
+              placeholder="Task details"
+              className="field"
               {...register('description', { required: 'Description is required' })}
             />
-            {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description.message}</p>}
+            {errors.description && <p className="field-error">{errors.description.message}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Assign to</label>
+            <label className="label">Assign to</label>
             <select
-              className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+              className="field"
               {...register('assignedTo', { required: 'Please select an employee' })}
             >
               <option value="">Select employee</option>
               {assignableEmployees.map((emp) => (
                 <option key={emp._id} value={emp._id}>
-                  {emp.name} — {emp.department}
+                  {emp.name}, {emp.department}
                 </option>
               ))}
             </select>
             {assignableEmployees.length === 0 && (
-              <p className="text-amber-600 text-xs mt-1">No active employees available to assign tasks.</p>
+              <p className="text-accent-ink text-xs mt-1">No active employees available to assign tasks.</p>
             )}
-            {errors.assignedTo && <p className="text-red-500 text-xs mt-1">{errors.assignedTo.message}</p>}
+            {errors.assignedTo && <p className="field-error">{errors.assignedTo.message}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#6B7D6B] mb-1.5">Due date</label>
+            <label className="label">Due date</label>
             <input
               type="date"
-              className="w-full px-3.5 py-2.5 bg-[#F8FBF5] border border-[#E4E9E4] rounded-lg text-sm text-[#2C3E2F] focus:outline-none focus:border-[#8FB978] focus:ring-2 focus:ring-[#DDEAC5] focus:bg-white transition-all"
+              className="field"
               {...register('dueDate', { required: 'Due date is required' })}
             />
-            {errors.dueDate && <p className="text-red-500 text-xs mt-1">{errors.dueDate.message}</p>}
+            {errors.dueDate && <p className="field-error">{errors.dueDate.message}</p>}
           </div>
 
           <div className="sm:col-span-2 pt-1">
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="flex items-center gap-2 bg-[#8FB978] hover:bg-[#7FA867] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all"
+              className="btn btn-primary"
             >
               <FiClipboard size={16} />
-              {createMutation.isPending ? 'Assigning...' : 'Assign task'}
+              {createMutation.isPending ? 'Assigning' : 'Assign task'}
             </button>
           </div>
         </form>
       </div>
 
       {/* Task List Table */}
-      <div className="bg-white rounded-2xl border border-[#E4E9E4] shadow-sm overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#EEF2ED]">
+      <div className="card overflow-hidden">
+        <div className="px-6 py-4 border-b border-line">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-[#2C3E2F]">All tasks</h2>
+            <h2 className="text-base font-medium text-ink">All tasks</h2>
             {overdueCount > 0 && (
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-full">
+              <span className="badge bg-bad-soft text-bad">
                 <FiAlertTriangle size={12} />
                 {overdueCount} overdue
               </span>
@@ -298,19 +283,15 @@ const HrQuickTask: React.FC = () => {
           </div>
 
           {/* Filter toggle */}
-          <div className="flex flex-wrap gap-2">
+          <div className="-ml-3 flex flex-wrap gap-1">
             {(['all', 'pending', 'in-progress', 'completed'] as const).map((key) => (
               <button
                 key={key}
                 onClick={() => setStatusFilter(key)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                  statusFilter === key
-                    ? 'bg-[#8FB978] border-[#8FB978] text-white'
-                    : 'bg-white border-[#E4E9E4] text-[#6B7D6B] hover:border-[#DDEAC5] hover:bg-[#F3F8EE]'
-                }`}
+                className={`h-8 px-3 text-[13px] transition-colors ${statusFilter === key ? 'bg-raised font-medium text-ink' : 'text-ink-2 hover:text-ink'}`}
               >
-                {key === 'all' ? 'All' : key === 'in-progress' ? 'In Progress' : key.charAt(0).toUpperCase() + key.slice(1)}
-                <span className={`ml-1.5 ${statusFilter === key ? 'text-white/70' : 'text-[#9CAD9B]'}`}>
+                {key === 'all' ? 'All' : key === 'in-progress' ? 'In progress' : key.charAt(0).toUpperCase() + key.slice(1)}
+                <span className="ml-2 font-mono text-xs text-ink-3">
                   {filterCounts[key]}
                 </span>
               </button>
@@ -319,25 +300,19 @@ const HrQuickTask: React.FC = () => {
         </div>
 
         {isLoading ? (
-          <div className="py-16 flex flex-col items-center gap-2 text-[#9CAD9B]">
-            <div className="w-6 h-6 border-2 border-[#DDEAC5] border-t-[#8FB978] rounded-full animate-spin" />
-            <p className="text-sm">Loading tasks...</p>
-          </div>
+          <Loading label="Loading tasks" />
         ) : filteredTasks.length === 0 ? (
-          <div className="py-16 flex flex-col items-center gap-2 text-[#9CAD9B]">
-            <FiInbox size={28} />
-            <p className="text-sm">No tasks found for this filter.</p>
-          </div>
+          <EmptyState icon={<FiInbox size={24} />} title="No tasks found for this filter" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className="table">
               <thead>
-                <tr className="text-left bg-[#F8FBF5] border-b border-[#E4E9E4]">
-                  <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Task</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Assigned To</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Due Date</th>
-                  <th className="py-3 px-4 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide">Status</th>
-                  <th className="py-3 px-6 font-semibold text-[#6B7D6B] text-xs uppercase tracking-wide text-right">Action</th>
+                <tr>
+                  <th>Task</th>
+                  <th>Assigned to</th>
+                  <th>Due date</th>
+                  <th>Status</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -350,19 +325,16 @@ const HrQuickTask: React.FC = () => {
                   return (
                     <tr
                       key={task._id}
-                      className={`border-b border-[#EEF2ED] last:border-0 transition-colors ${
-                        overdue ? 'bg-rose-50/70 hover:bg-rose-50' : 'hover:bg-[#F3F8EE]'
-                      }`}
+                      
                     >
-                      <td className="py-4 px-6 align-top">
+                      <td>
                         <div className="flex items-start gap-2.5">
-                          {overdue && <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0" />}
                           <div>
-                            <p className={`font-semibold ${overdue ? 'text-rose-900' : 'text-[#2C3E2F]'}`}>{task.title}</p>
-                            <p className="text-[#6B7D6B] text-xs mt-0.5 max-w-xs line-clamp-1">{task.description}</p>
+                            <p className="font-medium text-ink">{task.title}</p>
+                            <p className="text-ink-2 text-xs mt-0.5 max-w-xs line-clamp-1">{task.description}</p>
                             {task.status === 'completed' && task.completionNote && (
-                              <p className="text-emerald-700 text-xs mt-1.5 bg-emerald-50 border border-emerald-100 rounded px-2 py-1 max-w-xs">
-                                <span className="font-semibold">Note: </span>
+                              <p className="text-ok text-xs mt-1.5 bg-ok-soft border border-transparent px-2 py-1 max-w-xs">
+                                <span className="font-medium">Note: </span>
                                 {task.completionNote}
                               </p>
                             )}
@@ -370,57 +342,51 @@ const HrQuickTask: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
+                      <td>
                         <div className="flex items-center gap-2.5">
-                          <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0 ${getAvatarColor(
-                              task.assignedTo?.name
-                            )}`}
-                          >
-                            {getInitials(task.assignedTo?.name)}
-                          </div>
+                          <Avatar name={task.assignedTo?.name} />
                           <div>
-                            <p className="font-medium text-[#2C3E2F]">{task.assignedTo?.name}</p>
-                            <p className="text-xs text-[#6B7D6B]">{task.assignedTo?.department}</p>
+                            <p className="font-medium text-ink">{task.assignedTo?.name}</p>
+                            <p className="text-xs text-ink-2">{task.assignedTo?.department}</p>
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
-                        <p className={`font-medium ${overdue ? 'text-rose-700' : 'text-[#2C3E2F]'}`}>{dueInfo.formatted}</p>
-                        <p className={`text-xs mt-0.5 ${overdue ? 'text-rose-500 font-medium' : 'text-[#9CAD9B]'}`}>
-                          {dueInfo.relative}
+                      <td>
+                        <p className={`font-medium ${overdue ? 'text-bad' : 'text-ink'}`}>{dueInfo.formatted}</p>
+                        <p className={`text-xs mt-0.5 ${overdue ? 'text-bad font-medium' : 'text-ink-3'}`}>
+                          {task.status === 'completed' ? 'Finished' : dueInfo.relative}
                         </p>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
+                      <td>
                         <div className="relative inline-block">
                           <select
                             value={task.status}
                             onChange={(e) => statusMutation.mutate({ id: task._id, status: e.target.value })}
-                            className={`appearance-none pl-6 pr-7 py-1.5 rounded-full text-xs font-semibold border-0 focus:outline-none focus:ring-2 focus:ring-offset-1 cursor-pointer ${cfg.bg} ${cfg.text}`}
+                            className={`appearance-none pl-6 pr-7 py-1.5 text-xs font-medium border-0 cursor-pointer ${cfg.bg} ${cfg.text}`}
                           >
                             <option value="pending">Pending</option>
-                            <option value="in-progress">In Progress</option>
+                            <option value="in-progress">In progress</option>
                             <option value="completed">Completed</option>
                           </select>
-                          <span className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+                          <span className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 ${cfg.dot}`} />
                         </div>
                         {overdue && (
-                          <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-600 mt-1.5">
+                          <p className="flex items-center gap-1 text-xs font-medium text-bad mt-1.5">
                             <FiAlertTriangle size={10} /> Overdue
                           </p>
                         )}
                       </td>
 
-                      <td className="py-4 px-6 align-top text-right">
+                      <td className="text-right">
                         <button
                           onClick={() => deleteMutation.mutate(task._id)}
                           disabled={deletingId === task._id}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7D6B] hover:text-red-600 border border-[#E4E9E4] hover:border-red-200 hover:bg-red-50 disabled:opacity-50 px-3 py-1.5 rounded-lg transition-colors"
+                          className="btn btn-sm btn-danger"
                         >
                           <FiTrash2 size={13} />
-                          {deletingId === task._id ? 'Removing...' : 'Remove'}
+                          {deletingId === task._id ? 'Removing' : 'Remove'}
                         </button>
                       </td>
                     </tr>

@@ -44,7 +44,7 @@ const useAxiosEmployee = () => {
         } catch (refreshError) {
           try {
             await logOut();
-            navigate("/login");
+            navigate("/get-started");
           } catch (e) {
             console.error("Auto logout failed:", e);
           }

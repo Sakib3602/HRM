@@ -1,74 +1,43 @@
-import React from 'react';
-import { FiArrowRight, FiCheckCircle, FiShield, FiTrendingUp } from 'react-icons/fi';
+import { useContext } from 'react';
+import { Link } from 'react-router';
+import { FiArrowRight } from 'react-icons/fi';
+import { AuthContext } from './AUTH/AuthProvider';
+import { getDashboardRoute } from './route/roleRoutes';
+import heroPhoto from '../assets/hero-site.webp';
+import SheetPreview from './SheetPreview';
 
-const Hero: React.FC = () => {
+const Hero = () => {
+  const { user, isAuthenticated } = useContext(AuthContext)!;
+
   return (
-    <section className="poppins-regular relative bg-[#16161e] text-white pt-12 pb-16 overflow-hidden font-sans">
-      
-      {/* Background Glow Effect */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-62.5 bg-purple-600/20 blur-[100px] rounded-full pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-3xl mx-auto">
-          
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-purple-400 font-medium text-sm mb-6 backdrop-blur-md">
-            <span className="flex h-2 w-2 rounded-full bg-purple-500 animate-pulse"></span>
-            GENESYS HRM v2.0 is Live
-          </div>
-
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-4">
-            Empowering Workforce, <br />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-indigo-300 to-blue-400">
-              Driving Business Success
-            </span>
+    <>
+      <section className="on-dark relative isolate flex min-h-[640px] items-center overflow-hidden bg-[#141b0c] lg:min-h-[min(calc(100dvh-10rem),820px)]">
+        <img src={heroPhoto} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-[60%_40%]" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#141b0c] from-10% via-[#141b0c]/80 via-45% to-[#141b0c]/20" />
+        <div className="absolute inset-0 -z-10 bg-[#141b0c]/55 sm:hidden" />
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <h1 className="max-w-[13ch] text-4xl leading-[1.05] font-medium tracking-[-0.02em] text-ink sm:text-6xl xl:text-7xl">
+            Know which crews are ready before work starts
           </h1>
-
-          {/* Subtitle */}
-          <p className="text-base sm:text-lg text-gray-400 mb-8 leading-relaxed max-w-2xl mx-auto">
-            Automate payroll, track attendance, and manage your entire employee lifecycle seamlessly in one intelligent platform designed for modern enterprises.
+          <p className="mt-6 max-w-[30rem] text-lg leading-7 text-[#d5dbca]">
+            Employees send a safety checklist and job report from site. HR sees who is in, who is not, and what needs attention.
           </p>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row justify-center gap-4 mb-10">
-            <button className="flex items-center justify-center gap-2 bg-[#7148fc] hover:bg-[#5e38d6] text-white px-8 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-purple-900/30">
-              Start Free Trial <FiArrowRight className="w-5 h-5" />
-            </button>
-            <button className="flex items-center justify-center bg-white/5 hover:bg-white/10 text-white border border-white/10 px-8 py-3 rounded-xl font-semibold transition-all backdrop-blur-md">
-              Schedule a Demo
-            </button>
-          </div>
-
-          {/* Feature Highlights */}
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-400 font-medium pt-4 border-t border-white/10">
-            <span className="flex items-center gap-1.5"><FiCheckCircle className="text-purple-400" /> 14-day free trial</span>
-            <span className="flex items-center gap-1.5"><FiShield className="text-purple-400" /> Enterprise-grade security</span>
-            <span className="flex items-center gap-1.5"><FiTrendingUp className="text-purple-400" /> 99.9% Uptime SLA</span>
-          </div>
-
+          <Link to={isAuthenticated ? getDashboardRoute(user?.role) : '/get-started'} className="btn btn-primary mt-8 h-12 px-6 text-base">
+            {isAuthenticated ? 'Open dashboard' : 'Log in'} <FiArrowRight size={18} />
+          </Link>
         </div>
+      </section>
 
-        {/* Dashboard Mockup Preview Box */}
-        <div className="mt-10 relative max-w-5xl mx-auto">
-          {/* Bottom Fade Gradient for blending */}
-          <div className="absolute inset-0 bg-linear-to-t from-[#16161e] via-transparent to-transparent z-10 pointer-events-none"></div>
-          
-          {/* Mockup Frame */}
-          <div className="bg-[#1e1e26] border border-white/10 rounded-2xl shadow-2xl p-2 sm:p-4 relative">
-            {/* Image Container with rounded corners */}
-            <div className="rounded-xl overflow-hidden border border-white/5 bg-[#16161e]">
-              <img 
-                src="https://unbounce.com/photos/AgencyAnalytics-custom-dashboard.png" 
-                alt="GENESYS HRM Dashboard" 
-                className="w-full h-auto object-cover opacity-90 hover:opacity-100 transition-opacity duration-500"
-              />
-            </div>
-          </div>
+      <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[4fr_7fr] lg:gap-16 lg:px-8 lg:py-24">
+        <div>
+          <h2 className="text-3xl leading-tight font-medium tracking-[-0.01em] text-ink">One checklist on site, one clear list for HR</h2>
+          <p className="mt-4 text-base leading-7 text-ink-2">
+            Each checklist gets its own job number. The job report uses the same number, so the morning check and the finished work stay together.
+          </p>
         </div>
-
-      </div>
-    </section>
+        <SheetPreview />
+      </section>
+    </>
   );
 };
 

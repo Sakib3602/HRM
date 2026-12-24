@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { EmptyState, Loading } from '../../Common/ui';
 import useAxiosEmployee from "../../URI/useAxiosEmployee";
 import { AuthContext } from "../../Common/AUTH/AuthProvider";
 
@@ -26,7 +27,6 @@ export default function IncidentReportPage() {
 
 
   const { user } = useContext(AuthContext)!;
-  console.log(user?.name); 
   
   const api = useAxiosEmployee(); 
   const [form, setForm] = useState(emptyForm);
@@ -81,37 +81,37 @@ export default function IncidentReportPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Incident Report</h1>
-        <p className="text-gray-500 text-sm">Report a workplace incident</p>
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">Incident report</h1>
+        <p className="text-ink-2 text-sm">Tell HR about an accident, damage or a near miss</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Incident Report</h2>
+      <div className="card p-6">
+        <h2 className="font-medium text-ink mb-4">What happened</h2>
 
         {error && (
-          <div className="mb-4 rounded-lg bg-red-50 text-red-600 text-sm px-4 py-2">{error}</div>
+          <div className="mb-4 bg-bad-soft text-bad text-sm px-4 py-2">{error}</div>
         )}
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reporter</label>
+            <label className="label">Reporter</label>
             <input
               type="text"
               value={user?.name || ""}
               readOnly
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-600"
+              className="field"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
+            <label className="label">Severity</label>
             <select
               name="severity"
               value={form.severity}
               onChange={handleChange}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             >
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -121,37 +121,37 @@ export default function IncidentReportPage() {
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+            <label className="label">Location</label>
             <input
               type="text"
               name="location"
               value={form.location}
               onChange={handleChange}
-              placeholder="Meeting room, site, reception..."
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              placeholder="e.g. Banani, 3rd floor"
+              className="field"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">What happened</label>
+            <label className="label">What happened</label>
             <textarea
               name="whatHappened"
               value={form.whatHappened}
               onChange={handleChange}
               rows={3}
-              placeholder="Describe exactly what happened..."
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              placeholder="e.g. Ladder slipped on wet tiles, no injury"
+              className="field"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Immediate action taken</label>
+            <label className="label">Immediate action taken</label>
             <textarea
               name="immediateActionTaken"
               value={form.immediateActionTaken}
               onChange={handleChange}
               rows={2}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2"
+              className="field"
             />
           </div>
 
@@ -159,41 +159,43 @@ export default function IncidentReportPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white font-medium px-5 py-2 rounded-lg"
+              className="btn btn-primary"
             >
-              {submitting ? "Submitting..." : "Submit incident report"}
+              {submitting ? "Submitting" : "Submit incident report"}
             </button>
           </div>
         </form>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Your incident reports</h2>
+      <div className="card overflow-hidden">
+        <h2 className="font-medium text-ink border-b border-line px-6 py-4">Your incident reports</h2>
 
         {loading ? (
-          <p className="text-sm text-gray-500">Loading...</p>
+          <Loading />
         ) : reports.length === 0 ? (
-          <p className="text-sm text-gray-500">No incidents reported.</p>
+          <EmptyState title="No incidents reported" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="table">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-gray-500 border-b">
-                  <th className="py-2 pr-4">Date</th>
-                  <th className="py-2 pr-4">Severity</th>
-                  <th className="py-2 pr-4">Location</th>
-                  <th className="py-2 pr-4">Description</th>
-                  <th className="py-2 pr-4">Status</th>
+                <tr>
+                  <th>Date</th>
+                  <th>Severity</th>
+                  <th>Location</th>
+                  <th>Description</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {reports.map((r) => (
                   <tr key={r._id} className="border-b last:border-0">
-                    <td className="py-2 pr-4">{new Date(r.createdAt).toLocaleDateString()}</td>
-                    <td className="py-2 pr-4">{r.severity}</td>
-                    <td className="py-2 pr-4">{r.location}</td>
-                    <td className="py-2 pr-4 max-w-xs truncate">{r.whatHappened}</td>
-                    <td className="py-2 pr-4 capitalize">{r.status}</td>
+                    <td>{new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                    <td>
+                      <span className={`badge ${r.severity === 'High' || r.severity === 'Critical' ? 'bg-bad-soft text-bad' : ''}`}>{r.severity}</span>
+                    </td>
+                    <td>{r.location}</td>
+                    <td className="max-w-xs truncate">{r.whatHappened}</td>
+                    <td className="capitalize">{r.status}</td>
                   </tr>
                 ))}
               </tbody>
